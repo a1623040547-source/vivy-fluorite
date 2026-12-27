@@ -35,7 +35,7 @@ def build(repo):
             raise ValueError('review updated art or restore the approved WebP')
         git(t,'add','--','.skill','application','android')
         git(t,'diff','--cached','--check')
-        patch=git(t,'diff','--cached','--binary','--no-ext-diff','--no-renames','--abbrev=12')
+        patch=git(t,'diff','--cached','-U2','--binary','--no-ext-diff','--no-renames','--abbrev=12')
         if len(patch.split(b'diff --git '))-1>64:raise ValueError('unsupported release')
         git(t,'apply','--reverse','--check','-',content=patch)
         git(t,'apply','--reverse','-',content=patch)

@@ -29,7 +29,7 @@ with TemporaryDirectory() as d:
     newver=json.loads((folder/'target/application/skills/fluorite/skill.json').read_text())['version']
     if newver==oldver or json.loads((folder/'target/.skill/skills.json').read_text())['fluorite']!=newver:
         raise ValueError('expected a different version with matching binding')
-    patch=git(folder/'target','diff','--no-renames','--binary',prior,target)
+    patch=git(folder/'target','diff','-U2','--no-renames','--binary',prior,target)
     git(folder/'target','apply','--index','--reverse','-',content=patch)
     if git(folder/'target','write-tree').strip().decode()!=prior:raise ValueError('reverse mismatch')
     git(folder/'target','apply','--index','-',content=patch)

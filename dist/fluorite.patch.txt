@@ -9,24 +9,19 @@ diff --git a/android/app/AppPages.kt b/android/app/AppPages.kt
 index 2d50114dbfa6..cb8d7510141a 100644
 --- a/android/app/AppPages.kt
 +++ b/android/app/AppPages.kt
-@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
- import androidx.compose.runtime.setValue
+@@ -8,4 +8,5 @@ import androidx.compose.runtime.setValue
  import kotlinx.coroutines.CancellationException
  import androidx.compose.foundation.layout.*
 +import androidx.compose.foundation.background
  import androidx.compose.foundation.rememberScrollState
  import androidx.compose.foundation.verticalScroll
- import androidx.compose.material3.*
-@@ -58,6 +59,7 @@ internal class AppPages(private val host: Main) {
-                             settle()
+@@ -59,4 +60,5 @@ internal class AppPages(private val host: Main) {
                              reveal(page)
                              view.translationX = direction(view) * event.progress * .65f
 +                            view.alpha = 1f - event.progress * .58f
                          }
                      }
-                     page.back()
-@@ -68,7 +70,8 @@ internal class AppPages(private val host: Main) {
-             }
+@@ -69,5 +71,6 @@ internal class AppPages(private val host: Main) {
              PageContent(page, title, scroll, action, content)
          }
 -        view.translationX = direction(view)
@@ -34,35 +29,27 @@ index 2d50114dbfa6..cb8d7510141a 100644
 +        view.alpha = 0f
          host.frame.addView(view, -1, -1)
          enter(page)
-     }
-@@ -84,7 +87,7 @@ internal class AppPages(private val host: Main) {
-     }
+@@ -85,5 +88,5 @@ internal class AppPages(private val host: Main) {
  
      private fun enter(page: AppPage) {
 -        page.view.animate().translationX(0f).setDuration(260)
 +        page.view.animate().translationX(0f).alpha(1f).setDuration(265)
              .setInterpolator(android.view.animation.DecelerateInterpolator())
              .withEndAction { if (current(page)) behind(page)?.visibility = View.INVISIBLE }
-             .start()
-@@ -119,7 +122,7 @@ internal class AppPages(private val host: Main) {
-         (stack.lastOrNull()?.view ?: host.live?.view)?.visibility = View.VISIBLE
+@@ -120,5 +123,5 @@ internal class AppPages(private val host: Main) {
          departing = top
          if (!animate || !top.view.isLaidOut) settle()
 -        else top.view.animate().translationX(direction(top.view)).setDuration(220)
 +        else top.view.animate().translationX(direction(top.view)*.68f).alpha(0f).setDuration(205)
              .setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
              .withEndAction { if (departing === top) settle() }.start()
-     }
-@@ -138,6 +141,7 @@ internal class AppPages(private val host: Main) {
-         val back = if (host.resources.configuration.locales[0].language == "zh") "返回" else "Back"
+@@ -139,4 +142,5 @@ internal class AppPages(private val host: Main) {
          MaterialTheme(colorScheme = pageScheme(style.ink,style.surface,style.accent)) {
              Surface(Modifier.fillMaxSize().semantics { paneTitle = title }) {
 +                FluoriteStage(Modifier.fillMaxSize())
                  Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
                      Box(Modifier.widthIn(max = 680.dp).fillMaxWidth().heightIn(min = 60.dp)) {
-                         IconButton(page::back, Modifier.align(Alignment.CenterStart).padding(start = 6.dp)
-@@ -146,9 +150,10 @@ internal class AppPages(private val host: Main) {
-                         }
+@@ -147,7 +151,8 @@ internal class AppPages(private val host: Main) {
                          if (action != null) Box(Modifier.align(Alignment.CenterEnd)) { action(page) }
                          Text(title, Modifier.align(Alignment.Center).padding(horizontal = 58.dp)
 -                            .semantics { heading() }, fontSize = 19.sp, fontWeight = FontWeight.SemiBold,
@@ -72,9 +59,7 @@ index 2d50114dbfa6..cb8d7510141a 100644
 +                    Box(Modifier.fillMaxWidth().height(1.dp).then(Modifier.background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent,Color(0x404daeff),Color(0x607adbff),Color.Transparent)))))
                      Column(Modifier.weight(1f).widthIn(max = 680.dp).fillMaxWidth()
                          .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                         .padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 24.dp),
-@@ -175,9 +180,13 @@ internal fun pageScheme(text:Int,surface:Int,accent:Int):ColorScheme {
-     val ink=Color(text)
+@@ -176,7 +181,11 @@ internal fun pageScheme(text:Int,surface:Int,accent:Int):ColorScheme {
      val paper=Color(surface)
      val muted=ink.copy(alpha=.64f)
 -    return lightColorScheme(
@@ -88,7 +73,6 @@ index 2d50114dbfa6..cb8d7510141a 100644
 +            primary = Color(accent), onPrimary = paper, secondary = Color(0xff94d4f5), error = Color(0xffffa6ae), surfaceContainer = Color(0xff172941), primaryContainer = Color(0xff1f4765), onSurfaceVariant = muted,
              surfaceVariant = ink.copy(alpha = .045f), outline = ink.copy(alpha = .26f),
              outlineVariant = ink.copy(alpha = .09f)
-         )
 diff --git a/android/app/FluoriteStage.kt b/android/app/FluoriteStage.kt
 new file mode 100644
 index 000000000000..7c83c6975901
@@ -152,16 +136,13 @@ diff --git a/android/app/SessionMenu.kt b/android/app/SessionMenu.kt
 index 852ddebcc672..1be052781e67 100644
 --- a/android/app/SessionMenu.kt
 +++ b/android/app/SessionMenu.kt
-@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
- import androidx.compose.foundation.lazy.rememberLazyListState
+@@ -13,5 +13,4 @@ import androidx.compose.foundation.lazy.rememberLazyListState
  import androidx.compose.foundation.lazy.LazyListState
  import androidx.compose.foundation.shape.CircleShape
 -import androidx.compose.foundation.shape.RoundedCornerShape
  import androidx.compose.foundation.text.BasicTextField
  import androidx.compose.foundation.text.KeyboardActions
- import androidx.compose.foundation.text.KeyboardOptions
-@@ -23,8 +22,8 @@ import androidx.compose.ui.Modifier
- import androidx.compose.ui.draw.clip
+@@ -24,6 +23,6 @@ import androidx.compose.ui.draw.clip
  import androidx.compose.ui.draw.drawBehind
  import androidx.compose.ui.geometry.Offset
 -import androidx.compose.ui.graphics.StrokeCap
@@ -169,9 +150,7 @@ index 852ddebcc672..1be052781e67 100644
 +import androidx.compose.ui.graphics.Brush
  import androidx.compose.ui.graphics.Color
  import androidx.compose.ui.graphics.SolidColor
- import androidx.compose.ui.layout.onSizeChanged
-@@ -118,17 +117,24 @@ internal fun ChatNavigation(
-         ModalNavigationDrawer(
+@@ -119,15 +118,22 @@ internal fun ChatNavigation(
              drawerState = drawer,
              gesturesEnabled = !panelOpen,
 -            scrimColor = Color(0xff10141a).copy(alpha = .24f),
@@ -200,9 +179,7 @@ index 852ddebcc672..1be052781e67 100644
 +                    }
                  }
              }
-         ) {
-@@ -145,6 +151,26 @@ internal fun ChatNavigation(
-     }
+@@ -146,4 +152,24 @@ internal fun ChatNavigation(
  }
  
 +internal val fluoriteNavInk = Color(0xff10223c)
@@ -227,36 +204,28 @@ index 852ddebcc672..1be052781e67 100644
 +
  private data class ChatRow(
      val id: String,
-     val title: String,
-@@ -172,7 +198,7 @@ private data class ChatRow(
- @Composable
+@@ -173,5 +199,5 @@ private data class ChatRow(
  private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit) -> Unit, skills: () -> Unit) {
      val zh = LocalConfiguration.current.locales[0].language == "zh"
 -    val ink = Color(s.spec.ink)
 +    val ink = Color(0xfff4f9ff)
      val muted = ink.copy(alpha = .69f)
      val sessions = s.host.sessions
-     val scope=rememberCoroutineScope()
-@@ -280,7 +306,7 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
-         }
+@@ -281,5 +307,5 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
      }
  
 -    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
 +    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
          Row(Modifier.fillMaxWidth().padding(start=3.dp,top=10.dp,bottom=4.dp),
              verticalAlignment = Alignment.CenterVertically) {
-             Box(Modifier.weight(1f)) {
-@@ -291,7 +317,7 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
-             }) { Glyph("sidebar", ink) }
+@@ -292,5 +318,5 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
          }
          LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = history, contentPadding = PaddingValues(bottom = 12.dp)) {
 -            if (!loaded) item(key="loading") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
 +            if (!loaded) item(key="loading") { LinearProgressIndicator(Modifier.fillMaxWidth(), color=Color(0xff8de8ff)) }
              if(query.isBlank()) item(key="destinations") {
                  MenuRow("folder", if (zh) "工作空间" else "Workspace", ink) {
-                     dismiss { WorkspacePanel(s.host).show() }
-@@ -312,8 +338,7 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
-             }
+@@ -313,6 +339,5 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
              for ((period, chats) in groups) {
                  item(key = "section-$period") {
 -                    Text(period, Modifier.padding(start = 12.dp, top = 16.dp, bottom = 6.dp),
@@ -264,9 +233,7 @@ index 852ddebcc672..1be052781e67 100644
 +                    FluoriteSectionLabel(period, Modifier.padding(start=5.dp, top=18.dp, bottom=8.dp))
                  }
                  items(chats.size, key = { chats[it].id }) { index ->
-                     val chat = chats[index]
-@@ -341,13 +366,17 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
-         Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically,
+@@ -342,11 +367,15 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
              horizontalArrangement=Arrangement.SpaceBetween) {
              @Composable fun destination(icon:String,label:String,click:()->Unit){
 -                val concise=LocalDensity.current.fontScale>1.25f
@@ -287,18 +254,14 @@ index 852ddebcc672..1be052781e67 100644
 +                    if(!concise)Text(label,fontSize=15.sp,fontWeight=FontWeight.SemiBold,color=tint)
                  }
              }
-             destination("connection",if(zh)"模型连接" else "Connection"){ dismiss { s.click("connection") } }
-@@ -391,7 +420,7 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
-             text = {
+@@ -392,5 +421,5 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
                  OutlinedTextField(
                      value = name, onValueChange = { if (it.codePointCount(0, it.length) <= 60) name = it },
 -                    modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(16.dp),
 +                    modifier = Modifier.fillMaxWidth(), singleLine = true, shape = FluoriteCut,
                      label = { Text(if (zh) "会话名称" else "Chat title") },
                      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                     keyboardActions = KeyboardActions(onDone = { save() })
-@@ -423,10 +452,12 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
- @Composable
+@@ -424,8 +453,10 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
  internal fun SearchBox(zh: Boolean, query: String, ink: Color, label: String, onChange: (String) -> Unit) {
      val focus = LocalFocusManager.current
 -    val muted = ink.copy(alpha = .55f)
@@ -311,18 +274,14 @@ index 852ddebcc672..1be052781e67 100644
 +        }
              .semantics { contentDescription = label },
          singleLine = true, cursorBrush = SolidColor(ink), textStyle = TextStyle(color = ink, fontSize = 16.sp),
-         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-@@ -449,7 +480,7 @@ internal fun SearchBox(zh: Boolean, query: String, ink: Color, label: String, on
- 
+@@ -450,5 +481,5 @@ internal fun SearchBox(zh: Boolean, query: String, ink: Color, label: String, on
  @Composable
  private fun MenuRow(icon: String, text: String, ink: Color, onClick: () -> Unit) {
 -    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
 +    Row(Modifier.fillMaxWidth().clip(FluoriteCut)
          .clickable(role = Role.Button, onClick = onClick)
          .heightIn(min = 48.dp).padding(horizontal = 12.dp),
-         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-@@ -466,14 +497,9 @@ private fun ChatItem(
- ) {
+@@ -467,12 +498,7 @@ private fun ChatItem(
      val status = listOf(chat.subtitle(zh),chat.excerpt).filter { it.isNotEmpty() }.joinToString(" · ")
      var options by remember(chat.id) { mutableStateOf(false) }
 -    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
@@ -338,9 +297,7 @@ index 852ddebcc672..1be052781e67 100644
 +        .heightIn(min=60.dp)
          .semantics {
              selected = current
-             contentDescription = chat.title
-@@ -482,18 +508,18 @@ private fun ChatItem(
-         .clickable(role = Role.Button, onClick = onOpen)
+@@ -483,10 +509,10 @@ private fun ChatItem(
          .padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
          Column(Modifier.weight(1f).padding(vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
 -            Text(chat.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp,
@@ -354,20 +311,18 @@ index 852ddebcc672..1be052781e67 100644
 +                Text(status, color = foreground.copy(alpha = .78f), fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
              }
          }
-         Box {
+@@ -494,5 +520,5 @@ private fun ChatItem(
              IconButton({ options = true }, Modifier.semantics {
                  contentDescription = if (zh) "更多选项，${chat.title}" else "More options for ${chat.title}"
 -            }) { Glyph("options", ink.copy(alpha = .69f), Modifier.size(19.dp)) }
 +            }) { Glyph("options", foreground.copy(alpha = .85f), Modifier.size(19.dp)) }
              AnchoredMenu(options, { options = false }) {
                  Column(Modifier.widthIn(max=244.dp).padding(horizontal=16.dp,vertical=8.dp)){
-                     Text(chat.title,maxLines=2,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.SemiBold)
 diff --git a/android/app/WorkspacePanel.kt b/android/app/WorkspacePanel.kt
 index f61d72f63698..479f49f409b7 100644
 --- a/android/app/WorkspacePanel.kt
 +++ b/android/app/WorkspacePanel.kt
-@@ -8,7 +8,8 @@ import androidx.compose.foundation.lazy.items
- import androidx.compose.foundation.background
+@@ -9,5 +9,6 @@ import androidx.compose.foundation.background
  import androidx.compose.foundation.clickable
  import androidx.compose.foundation.layout.*
 -import androidx.compose.foundation.shape.RoundedCornerShape
@@ -375,18 +330,14 @@ index f61d72f63698..479f49f409b7 100644
 +import androidx.compose.ui.graphics.Color
  import androidx.compose.foundation.text.KeyboardActions
  import androidx.compose.foundation.text.KeyboardOptions
- import androidx.compose.material3.*
-@@ -65,7 +66,7 @@ internal class WorkspacePanel(private val host: Main) {
-     @Composable
+@@ -66,5 +67,5 @@ internal class WorkspacePanel(private val host: Main) {
      private fun Line(label: String, hint: String = "", icon: String = "layers",
                       navigate: Boolean = false, action: () -> Unit) {
 -        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
 +        Row(Modifier.fillMaxWidth().clip(FluoriteCut)
              .clickable(role = Role.Button, onClick = action).heightIn(min = 60.dp).padding(vertical = 10.dp),
              verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-@@ -91,9 +92,7 @@ internal class WorkspacePanel(private val host: Main) {
-     @Composable
+@@ -92,7 +93,5 @@ internal class WorkspacePanel(private val host: Main) {
      private fun Section(label: String, content: @Composable ColumnScope.() -> Unit) {
          Column(Modifier.fillMaxWidth()) {
 -            Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
@@ -395,9 +346,7 @@ index f61d72f63698..479f49f409b7 100644
 +            FluoriteSectionLabel(label, Modifier.padding(vertical = 8.dp).semantics { heading() })
              content()
          }
-     }
-@@ -104,8 +103,39 @@ internal class WorkspacePanel(private val host: Main) {
-     }
+@@ -105,6 +104,37 @@ internal class WorkspacePanel(private val host: Main) {
  
      @Composable
 -    private fun FolderIcon() {
@@ -437,9 +386,7 @@ index f61d72f63698..479f49f409b7 100644
 +    private fun FolderIcon(color: Color = MaterialTheme.colorScheme.onSurface) {
          Canvas(Modifier.size(20.dp)) {
              val u = size.width / 24f
-             val folder = Path().apply {
-@@ -257,9 +287,22 @@ internal class WorkspacePanel(private val host: Main) {
-                     val hint=listOfNotNull(if(active==mount)t("✓ Current","✓ 当前") else null,
+@@ -258,7 +288,20 @@ internal class WorkspacePanel(private val host: Main) {
                          if(duplicate)mount.substringAfterLast('/') else null).joinToString(" · ")
                      key(mount) {
 -                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -463,50 +410,40 @@ index f61d72f63698..479f49f409b7 100644
 +                                }
                              }
                              Box {
-                             IconButton({
-@@ -268,7 +311,7 @@ internal class WorkspacePanel(private val host: Main) {
-                                     menu=entry
+@@ -269,5 +312,5 @@ internal class WorkspacePanel(private val host: Main) {
                                  }
                              },Modifier.semantics{contentDescription=t("Options for ","管理项目 ")+title}) {
 -                                Glyph("options",MaterialTheme.colorScheme.onSurface)
 +                                Glyph("options",foreground)
                              }
                              if (entry==null) AnchoredMenu(vivy,{vivy=false}) {
-                                 val build=Delivery.latestHost(host)
-@@ -288,6 +331,7 @@ internal class WorkspacePanel(private val host: Main) {
-                             }
+@@ -289,4 +332,5 @@ internal class WorkspacePanel(private val host: Main) {
                          }
                          CollapseBody(expanded==mount) { ProjectChats(mount) }
 +                        if(!current) HorizontalDivider(color=Color(0x334f91bc))
                      }
                  }
-                 if (projects.size>limit) Line(t("Show more","显示更多"),icon="layers"){limit+=8}
-@@ -675,14 +719,14 @@ internal class WorkspacePanel(private val host: Main) {
-             OutlinedTextField(title, { if (it.length <= 48) title = it; nameError = false },
+@@ -676,5 +720,5 @@ internal class WorkspacePanel(private val host: Main) {
                  label = { Text(t("App name", "应用名称")) }, singleLine = true,
                  modifier = Modifier.fillMaxWidth().focusRequester(nameField).testTag("projectName"),
 -                shape = RoundedCornerShape(16.dp), isError = nameError,
 +                shape = FluoriteCut, isError = nameError,
                  supportingText = if (nameError) { { Text(t("Enter an app name.", "请填写应用名称。")) } } else null,
                  keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                 keyboardActions = KeyboardActions(onNext = { idField.requestFocus() }))
-             OutlinedTextField(id, { id = it.trim(); idError = null },
+@@ -683,5 +727,5 @@ internal class WorkspacePanel(private val host: Main) {
                  label = { Text(t("Package ID", "应用包名")) }, placeholder = { Text("com.example.app") },
                  modifier = Modifier.fillMaxWidth().focusRequester(idField).testTag("projectPackage"),
 -                singleLine = true, shape = RoundedCornerShape(16.dp), isError = idError != null,
 +                singleLine = true, shape = FluoriteCut, isError = idError != null,
                  supportingText = { Text(idError ?: t("The package ID is permanent.","创建后包名固定。")) },
                  keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii,
-                     autoCorrectEnabled = false, imeAction = ImeAction.Done),
-@@ -775,7 +819,7 @@ internal fun ChatDestination(host:Main,id:String,zh:Boolean,original:Boolean=fal
-         running -> if(zh)"查看任务进展" else "View progress"
+@@ -776,5 +820,5 @@ internal fun ChatDestination(host:Main,id:String,zh:Boolean,original:Boolean=fal
          else -> if(zh)"查看目标会话" else "Open destination chat"
      }
 -    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
 +    Row(Modifier.fillMaxWidth().clip(FluoriteCut)
          .background(MaterialTheme.colorScheme.onSurface.copy(alpha=.05f))
          .clickable(enabled=exists==true,role=Role.Button) { host.sessions.follow(id) }
-         .padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
 diff --git a/android/app/res/drawable-nodpi/fluorite.webp b/android/app/res/drawable-nodpi/fluorite.webp
 new file mode 100644
 index 0000000000000000000000000000000000000000..f97114c98ea64b7031c959a918244fa3ad6620bb
@@ -1780,13 +1717,12 @@ diff --git a/android/app/res/values/vi_brand.xml b/android/app/res/values/vi_bra
 index 28ba3297357d..387d99ff86b1 100644
 --- a/android/app/res/values/vi_brand.xml
 +++ b/android/app/res/values/vi_brand.xml
-@@ -1,5 +1,5 @@
+@@ -1,4 +1,4 @@
  <resources>
 -    <color name="vi_base">#FFFFFF</color>
 +    <color name="vi_base">#080F22</color>
      <string name="vi_name" translatable="false">Vivy</string>
      <string name="vi_line" translatable="false">Sing my pleasure</string>
-     <style name="ViBase" parent="@android:style/Theme.Material.Light.NoActionBar">
 diff --git a/android/app/res/values/vi_colors.xml b/android/app/res/values/vi_colors.xml
 index c26e47be13b7..0fa80ad2626a 100644
 --- a/android/app/res/values/vi_colors.xml
@@ -1802,8 +1738,7 @@ diff --git a/android/features/ConversationUI.kt b/android/features/ConversationU
 index 55f0713e4940..b429485e7646 100644
 --- a/android/features/ConversationUI.kt
 +++ b/android/features/ConversationUI.kt
-@@ -185,10 +185,9 @@ internal fun ConversationUI(s:ChatScreen) {
-     val panel=spec.panels.firstOrNull { it.id==s.bindings.optString("panel") }
+@@ -186,8 +186,7 @@ internal fun ConversationUI(s:ChatScreen) {
      if (!s.trial || s.interactivePreview) BackHandler(enabled=panel!=null) { s.close() }
      LaunchedEffect(panel) { if (panel!=null) focus.clearFocus() }
 -    MaterialTheme(colorScheme=lightColorScheme(
@@ -1814,9 +1749,7 @@ index 55f0713e4940..b429485e7646 100644
 +            FluoriteStage(Modifier.fillMaxSize())
              ChatNavigation(s, panel!=null) { openSidebar ->
                  Box(Modifier.fillMaxSize()) {
-                     ChatBody(s, openSidebar)
-@@ -218,15 +217,23 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
-             Strip(s,spec.top,"top",stripLimit)
+@@ -219,6 +218,6 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
              Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
                  if (s.messages.length()==0 && (s.trial || !s.working)) {
 -                    Column(Modifier.control(s,"home").verticalScroll(rememberScrollState())
@@ -1825,7 +1758,7 @@ index 55f0713e4940..b429485e7646 100644
 +                        .padding(vertical=8.dp),
                          horizontalAlignment=Alignment.CenterHorizontally,
                          verticalArrangement=Arrangement.spacedBy(18.dp)) {
-                         for (id in spec.home) if(id=="welcome") {
+@@ -226,6 +225,14 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
                              val greeting = if (zh && spec.welcome == "What’s on your mind?") "想聊些什么？"
                                  else spec.welcome
 -                            Text(greeting, Modifier.control(s, id), fontSize=24.sp,
@@ -1842,9 +1775,7 @@ index 55f0713e4940..b429485e7646 100644
 +                                letterSpacing=(-.7).sp, lineHeight=34.sp, textAlign=TextAlign.Center,
                                  fontWeight=FontWeight.SemiBold)
                          } else Component(s,id)
-                     }
-@@ -647,10 +654,10 @@ private fun Thread(s:ChatScreen, extensions:TextExtensions) {
-                 else if (showText && text.isNotBlank()) MessageTextActions(extensions, seq, if (part.body===part.original) text else part.original) {
+@@ -648,8 +655,8 @@ private fun Thread(s:ChatScreen, extensions:TextExtensions) {
                      if (!mine) AssistantMessage(text, spec)
                      else Text(text,
 -                        Modifier.widthIn(max=310.dp).background(Color(spec.bubble),RoundedCornerShape(spec.radius.dp))
@@ -1855,18 +1786,14 @@ index 55f0713e4940..b429485e7646 100644
 +                        letterSpacing=(-.12).sp, color=Color(0xff0e223b))
                  }
                  if (mine && part.last) MessageAttachments(s,seq,generated=true)
-                 if (card != null) PreviewCard(s, card, zh)
-@@ -674,7 +681,7 @@ private fun Composer(
-     extensions:TextExtensions, zh:Boolean
+@@ -675,5 +682,5 @@ private fun Composer(
  ) {
      var add by remember(s){ mutableStateOf(false) }
 -    val shape=RoundedCornerShape((s.spec.radius+6).dp)
 +    val shape=FluoriteCut
      val ink=Color(s.spec.ink)
      val selecting = !s.trial && s.host.attachments.selecting()
-     val compiling = !s.trial && s.host.buildTip.compiling
-@@ -690,8 +697,7 @@ private fun Composer(
-     val above=s.spec.composerAbove.filter(::visible)
+@@ -691,6 +698,5 @@ private fun Composer(
      Column(Modifier.fillMaxWidth().padding(start=12.dp,end=12.dp,top=7.dp,bottom=14.dp)
          .control(s,"@composer")
 -        .softEdge((s.spec.radius+6).dp)
@@ -1874,9 +1801,7 @@ index 55f0713e4940..b429485e7646 100644
 +        .background(Brush.linearGradient(listOf(Color(0xff1c3454),Color(0xff0f203a))),shape).border(1.dp,Brush.horizontalGradient(listOf(Color(0xff314866),Color(0xff356a89))),shape)
          .clip(shape).animateContentSize(tween(160), alignment = Alignment.BottomCenter)
          .padding(horizontal=4.dp,vertical=4.dp)) {
-         if (extraLimit > 0.dp) {
-@@ -794,9 +800,9 @@ private fun Composer(
-                         },
+@@ -795,7 +801,7 @@ private fun Composer(
                          contentAlignment=Alignment.Center) {
                          val background by animateColorAsState(if (ready) Color(s.spec.accent) else ink.copy(alpha=.07f), tween(120), label = "send readiness")
 -                        Box(Modifier.size(38.dp).background(background,CircleShape), contentAlignment=Alignment.Center) {
@@ -1886,13 +1811,11 @@ index 55f0713e4940..b429485e7646 100644
 +                                Glyph(if(busy) "stop" else "send", if(ready) Color(s.spec.paper) else ink.copy(alpha=.56f))
                              }
                          }
-                     }
 diff --git a/android/features/InlineQuestion.kt b/android/features/InlineQuestion.kt
 index 1a3640d106be..d4f1d47e9167 100644
 --- a/android/features/InlineQuestion.kt
 +++ b/android/features/InlineQuestion.kt
-@@ -92,11 +92,11 @@ import org.json.JSONObject
-             val choice=choices.getJSONObject(i)
+@@ -93,9 +93,9 @@ import org.json.JSONObject
              val label=choice.getString("label")
              val selected=!custom&&answer==label
 -            val shape=RoundedCornerShape(16.dp)
@@ -1904,9 +1827,7 @@ index 1a3640d106be..d4f1d47e9167 100644
 +                .border(1.dp,if(selected)Color(s.spec.accent) else Color(0xff345777),shape)
                  .selectable(selected,enabled=!submitted,role=Role.RadioButton){
                      focusManager.clearFocus()
-                     select(label,false)
-@@ -107,8 +107,8 @@ import org.json.JSONObject
-                     val detail=choice.optString("description")
+@@ -108,6 +108,6 @@ import org.json.JSONObject
                      if(detail.isNotBlank())Text(detail,fontSize=14.sp,lineHeight=21.sp,color=muted)
                  }
 -                RadioButton(selected,null,colors=RadioButtonDefaults.colors(selectedColor=ink,
@@ -1915,9 +1836,7 @@ index 1a3640d106be..d4f1d47e9167 100644
 +                    unselectedColor=Color(0xffadbecd)))
              }
          }
-         if(custom||q.optBoolean("isSecret")){
-@@ -143,8 +143,8 @@ import org.json.JSONObject
-             Button({if(index<count-1)page(index+1)else finish(false)}, enabled=!submitted && answer.isNotBlank(),
+@@ -144,6 +144,6 @@ import org.json.JSONObject
                  modifier=Modifier.heightIn(min=48.dp).widthIn(max=190.dp),
                  contentPadding=PaddingValues(horizontal=15.dp,vertical=8.dp),
 -                colors=ButtonDefaults.buttonColors(containerColor=ink,disabledContainerColor=Color(0xffeff0f2),
@@ -1926,31 +1845,25 @@ index 1a3640d106be..d4f1d47e9167 100644
 +                    disabledContentColor=Color(0xffa4b4c8))){
                  Text(when{
                      index<count-1->t("Next","下一题")
-                     count>1->t("Submit $count answers","提交 ${count} 项回答")
 diff --git a/android/skills/ui/SkillLibraryPage.kt b/android/skills/ui/SkillLibraryPage.kt
 index 83425085d709..61169441c9d7 100644
 --- a/android/skills/ui/SkillLibraryPage.kt
 +++ b/android/skills/ui/SkillLibraryPage.kt
-@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.*
- import androidx.compose.foundation.lazy.grid.GridCells
+@@ -7,5 +7,5 @@ import androidx.compose.foundation.lazy.grid.GridCells
  import androidx.compose.foundation.lazy.grid.GridItemSpan
  import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 -import androidx.compose.foundation.shape.RoundedCornerShape
 +import androidx.compose.ui.graphics.Brush
  import androidx.compose.material3.*
  import androidx.compose.runtime.*
- import androidx.compose.ui.Alignment
-@@ -27,7 +27,7 @@ internal fun openSkillLibrary(s: ChatScreen) {
-     val library = host.skills.library
+@@ -28,5 +28,5 @@ internal fun openSkillLibrary(s: ChatScreen) {
      val zh = host.resources.configuration.locales[0].language == "zh"
      fun t(en: String, cn: String) = if (zh) cn else en
 -    val ink = Color(s.spec.ink)
 +    val ink = Color(0xfff3f9ff)
      val all = library.installed().filter { it.visible }
      val members = all.flatMap { it.members }.toSet()
-     val entries = all.filter { it.id !in members }.sortedBy { it.id != CoreCatalog.ID }
-@@ -48,16 +48,23 @@ internal fun openSkillLibrary(s: ChatScreen) {
-             val open: (String) -> Unit = { key ->
+@@ -49,14 +49,21 @@ internal fun openSkillLibrary(s: ChatScreen) {
                  if (page.isShowing && key != route && supported(key)) visit(root, item, key)
              }
 -            if (supported(route)) provider?.Page(host, route, zh, open)
@@ -1982,9 +1895,7 @@ index 83425085d709..61169441c9d7 100644
 +                        SkillRow(child, ink, false) { if (page.isShowing) visit(root, child) }
                      }
                  }
-             }
-@@ -80,19 +87,36 @@ internal fun openSkillLibrary(s: ChatScreen) {
-     }
+@@ -81,17 +88,34 @@ internal fun openSkillLibrary(s: ChatScreen) {
  }
  
 +private val porcelain = Brush.linearGradient(
@@ -2027,17 +1938,13 @@ index 83425085d709..61169441c9d7 100644
 +        Glyph("arrow", if (featured) foreground else Color(0xff8de8ff), Modifier.size(18.dp).rotate(-90f))
      }
  }
- 
-@@ -114,7 +138,6 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
-             if (core != null) item(span = { GridItemSpan(maxLineSpan) }) {
+@@ -115,5 +139,4 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
                  Column(Modifier.padding(bottom = 22.dp)) {
                      SkillRow(core, ink, true) { open(core) }
 -                    HorizontalDivider()
                  }
              }
-             items(tiles.size, key = { tiles[it].id }) { index ->
-@@ -127,11 +150,11 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
- @Composable
+@@ -128,9 +151,9 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
  private fun SkillTile(item: InstalledSkill, ink: Color, open: () -> Unit) {
      val name = item.name
 -    Column(Modifier.fillMaxWidth().heightIn(min=100.dp).clip(RoundedCornerShape(20.dp))
@@ -2050,21 +1957,17 @@ index 83425085d709..61169441c9d7 100644
 +        Spacer(Modifier.height(9.dp))
          val style = LocalTextStyle.current.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium,
              lineHeight = 19.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-         BoxWithConstraints(contentAlignment = Alignment.TopCenter) {
 diff --git a/android/skills/ui/SkillPages.kt b/android/skills/ui/SkillPages.kt
 index d932874ebf7f..6159f22ef237 100644
 --- a/android/skills/ui/SkillPages.kt
 +++ b/android/skills/ui/SkillPages.kt
-@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
- import androidx.compose.foundation.background
+@@ -13,4 +13,5 @@ import androidx.compose.foundation.background
  import androidx.compose.material3.*
  import androidx.compose.ui.Modifier
 +import androidx.compose.ui.graphics.Color
  import androidx.compose.ui.Alignment
  import androidx.compose.ui.text.font.FontWeight
- import androidx.compose.ui.text.style.TextAlign
-@@ -27,6 +28,23 @@ internal interface SkillPages {
-     @Composable fun Page(host:Main, route:String, zh:Boolean,open:(String)->Unit) {}
+@@ -28,4 +29,21 @@ internal interface SkillPages {
  }
  
 +// Native skill screens can supply their own dark labels and graphics.
@@ -2086,12 +1989,11 @@ index d932874ebf7f..6159f22ef237 100644
 +
  @Composable internal fun SkillTitle(text:String) {
      Text(text, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
- }
 diff --git a/application/presentation/dialogs.json b/application/presentation/dialogs.json
 index 3bf1e4b5dbc2..a8c9ee94d78c 100644
 --- a/application/presentation/dialogs.json
 +++ b/application/presentation/dialogs.json
-@@ -1,9 +1,9 @@
+@@ -1,8 +1,8 @@
  {
 -  "surface": "#FFFFFF",
 -  "ink": "#191919",
@@ -2105,13 +2007,11 @@ index 3bf1e4b5dbc2..a8c9ee94d78c 100644
 +  "buttonRadius": 16,
    "titleSize": 20,
    "bodySize": 16
- }
 diff --git a/application/presentation/screen.json b/application/presentation/screen.json
 index 344fa90b4579..b3bac1c210c7 100644
 --- a/application/presentation/screen.json
 +++ b/application/presentation/screen.json
-@@ -3,13 +3,13 @@
-   "title": "Vivy",
+@@ -4,11 +4,11 @@
    "welcome": "What’s on your mind?",
    "placeholder": "Message Vivy",
 -  "paper": "#FFFFFF",
@@ -2128,7 +2028,6 @@ index 344fa90b4579..b3bac1c210c7 100644
 +  "radius": 18,
    "spacing": 20,
    "header": ["sidebar", "title", "new"],
-   "top": [],
 diff --git a/application/skills/fluorite/icon.svg b/application/skills/fluorite/icon.svg
 new file mode 100644
 index 000000000000..5643447882f2
