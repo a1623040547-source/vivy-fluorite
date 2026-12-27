@@ -1,5 +1,5 @@
 """Compare a clean host APK and a newly built APK against the local release."""
-import json,tempfile,zipfile,base64,subprocess,hashlib,sys
+import argparse,json,tempfile,zipfile,base64,subprocess,hashlib
 from pathlib import Path
 def unique(items):
     if len(dict(items))!=len(items):raise ValueError('duplicate key')
@@ -10,7 +10,12 @@ def read(path):
         src=json.loads(z.read('assets/source.json'),object_pairs_hook=unique)
         return {k:base64.b64decode(v.removeprefix('base64:'),validate=True)
                 if k.endswith(('.webp','.png','.jpg')) else v.encode() for k,v in src.items()}
-a,b=map(read,sys.argv[1:3])
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument("host",type=Path)
+parser.add_argument("themed",type=Path)
+parser.add_argument("--restored",type=Path,help="APK rebuilt on the same baseline after reversing the theme")
+args=parser.parse_args()
+a,b=map(read,(args.host,args.themed))
 patch=Path(__file__).resolve().parents[1]/'dist/fluorite.patch.txt'
 with tempfile.TemporaryDirectory() as tmp:
     d=Path(tmp).resolve()
@@ -25,3 +30,9 @@ with tempfile.TemporaryDirectory() as tmp:
     print('base',len(a),'actual',len(b),'mismatch',delta)
     if delta:raise SystemExit(1)
     print('matched',hashlib.sha256(patch.read_bytes()).hexdigest())
+
+if args.restored:
+    restored=read(args.restored)
+    changed=sorted(k for k in a.keys()|restored.keys() if a.get(k)!=restored.get(k))
+    print('restored',len(restored),'mismatch',changed)
+    if changed:raise SystemExit(1)
