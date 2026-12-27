@@ -44,35 +44,34 @@ internal class FluoriteModule : SkillModule, SkillPages {
 
     @Composable
     override fun Page(host: Main, route: String, zh: Boolean, open: (String) -> Unit) {
-        val style = remember(host) { DialogStyle.current(host) }
         fun t(en: String, cn: String) = if (zh) cn else en
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Sing My Pleasure", Modifier.fillMaxWidth(), color=Color(style.ink), fontSize=30.sp,
+            Text("Sing My Pleasure", Modifier.fillMaxWidth(), color=androidx.compose.material3.MaterialTheme.colorScheme.onSurface, fontSize=30.sp,
                 lineHeight=38.sp, letterSpacing=(-.7).sp, fontWeight=FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
             Text(t("A stage light opens each new chat. Once you send a message, the portrait gives way to your words.",
-                "新会话亮起舞台光。发出第一句话，肖像退场，留给文字一片浅蓝。"),
+                "新会话亮起舞台光。发出第一句话，肖像退场，留给文字一片深蓝。"),
                 Modifier.fillMaxWidth(), color=Color(0xff4c627b), fontSize=16.sp, lineHeight=25.sp)
             Spacer(Modifier.height(22.dp))
             var forward by remember { mutableStateOf(false) }
             val phase by animateFloatAsState(if (forward) 1f else 0f, tween(760), label = "Fluorite")
             val tap = t("Tap to preview the light effect", "轻触预览光效")
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White)
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0xff080f22))
                 .clickable(role = Role.Button, onClickLabel = tap) { forward = !forward }
                 .padding(top = 6.dp,bottom=20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 FluoriteStage(Modifier.fillMaxWidth().aspectRatio(2.1f), phase)
-                Text(tap, color = Color(style.accent), fontSize = 15.sp,lineHeight=22.sp)
+                Text(tap, color = Color(0xff8de8ff), fontSize = 15.sp,lineHeight=22.sp)
             }
             Spacer(Modifier.height(28.dp))
             Text(t("Conversation preview", "对话预览"), Modifier.fillMaxWidth(), color=Color(0xff4c627b),fontSize=14.sp)
             Spacer(Modifier.height(16.dp))
             Text(t("Where does the light go?", "灯光去了哪里？"), Modifier.align(Alignment.End)
                 .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xffddeeff),Color(0xffe2e9fd))),
-                    RoundedCornerShape(18.dp,18.dp,5.dp,18.dp)).padding(horizontal=16.dp,vertical=10.dp),
-                color=Color(style.ink),fontSize=16.sp, lineHeight=24.sp)
+                    FluoriteCut).padding(horizontal=16.dp,vertical=10.dp),
+                color=androidx.compose.material3.MaterialTheme.colorScheme.onSurface,fontSize=16.sp, lineHeight=24.sp)
             Spacer(Modifier.height(16.dp))
             Text(t("It softens into the blue of your message.", "它化进了消息里那一抹浅蓝。"),
-                Modifier.fillMaxWidth(),color=Color(style.ink),fontSize=16.sp,lineHeight=24.sp)
+                Modifier.fillMaxWidth(),color=androidx.compose.material3.MaterialTheme.colorScheme.onSurface,fontSize=16.sp,lineHeight=24.sp)
         }
     }
 }

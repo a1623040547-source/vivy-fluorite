@@ -5,11 +5,11 @@
   "id": "fluorite",
   "name": "Fluorite",
   "nameZh": "萤石",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "icon": "icon.svg",
   "nativeEntry": "FluoriteModule",
   "description": "A visual theme for Vivy. Stage lighting gives way to quiet blue conversations.",
-  "descriptionZh": "《Vivy》界面主题。让舞台光在开场亮起，把浅蓝留给对话。",
+  "descriptionZh": "《Vivy》界面主题。让舞台光在开场亮起，把深蓝留给对话。",
   "agentGuide": "Read palette for this installed edition’s dialog colors and foreground-to-paper contrast ratios. Check the design resource for legibility and motion. Keep the current project’s interaction contracts. The edition is delivered as source.",
   "resources": {
     "design": "resources/design.json"
