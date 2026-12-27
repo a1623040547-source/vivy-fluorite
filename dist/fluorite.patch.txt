@@ -1,10 +1,10 @@
 diff --git a/.skill/skills.json b/.skill/skills.json
 new file mode 100644
-index 000000000000..953f93b387e3
+index 000000000000..058500b1fd6b
 --- /dev/null
 +++ b/.skill/skills.json
 @@ -0,0 +1 @@
-+{"fluorite":"1.4.3"}
++{"fluorite":"1.4.4"}
 diff --git a/android/app/AppPages.kt b/android/app/AppPages.kt
 index 2d50114dbfa6..312b35c6b241 100644
 --- a/android/app/AppPages.kt
@@ -92,10 +92,10 @@ index d1140e259993..9c11b29714ab 100644
              verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
 diff --git a/android/app/FluoriteStage.kt b/android/app/FluoriteStage.kt
 new file mode 100644
-index 000000000000..7bbf222f929b
+index 000000000000..e915af17a739
 --- /dev/null
 +++ b/android/app/FluoriteStage.kt
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,53 @@
 +package app.vivy.android
 +
 +import androidx.compose.foundation.shape.CutCornerShape
@@ -145,10 +145,9 @@ index 000000000000..7bbf222f929b
 +    })
 +}
 +
-+internal fun Modifier.fluoriteBlend() = drawWithCache {
-+    val dusk=Color(0xff080f22)
-+    val falloff=Brush.verticalGradient(0f to dusk, .17f to Color.Transparent, .7f to Color.Transparent,1f to dusk)
-+    onDrawWithContent { drawContent(); drawRect(falloff) }
++internal fun Modifier.fluoriteBlend() = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
++    val falloff=Brush.verticalGradient(0f to Color.Transparent, .22f to Color.White, .70f to Color.White,1f to Color.Transparent)
++    onDrawWithContent { drawContent(); drawRect(falloff,blendMode=BlendMode.DstIn) }
 +}
 diff --git a/android/app/PreviewCard.kt b/android/app/PreviewCard.kt
 index 8a129c769853..a2b5e6acb74f 100644
@@ -395,7 +394,7 @@ index 852ddebcc672..d267d0581b2a 100644
              AnchoredMenu(options, { options = false }) {
                  Column(Modifier.widthIn(max=244.dp).padding(horizontal=16.dp,vertical=8.dp)){
 diff --git a/android/app/WorkspacePanel.kt b/android/app/WorkspacePanel.kt
-index f61d72f63698..479f49f409b7 100644
+index ca1fecc2e1c2..6e306ccd5753 100644
 --- a/android/app/WorkspacePanel.kt
 +++ b/android/app/WorkspacePanel.kt
 @@ -9,5 +9,6 @@ import androidx.compose.foundation.background
@@ -513,7 +512,7 @@ index f61d72f63698..479f49f409b7 100644
 +                singleLine = true, shape = FluoriteCut, isError = idError != null,
                  supportingText = { Text(idError ?: t("The package ID is permanent.","创建后包名固定。")) },
                  keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii,
-@@ -776,5 +820,5 @@ internal fun ChatDestination(host:Main,id:String,zh:Boolean,original:Boolean=fal
+@@ -764,5 +808,5 @@ internal fun ChatDestination(host:Main,id:String,zh:Boolean,original:Boolean=fal
          else -> if(zh)"查看目标会话" else "Open destination chat"
      }
 -    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
@@ -1730,6 +1729,21 @@ Zg%L5@000B;97DrE0BSjfr~m)}0014MAg2HT
 literal 0
 HcmV?d00001
 
+diff --git a/android/app/res/drawable/fluorite_dawn.xml b/android/app/res/drawable/fluorite_dawn.xml
+new file mode 100644
+index 000000000000..06dc872fd1d7
+--- /dev/null
++++ b/android/app/res/drawable/fluorite_dawn.xml
+@@ -0,0 +1,9 @@
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item android:drawable="@color/vi_paper" />
++    <item android:height="116dp" android:gravity="top|fill_horizontal">
++        <shape><gradient android:angle="270" android:startColor="#EBFAFF" android:centerColor="#95C6E7" android:endColor="#080F22" /></shape>
++    </item>
++    <item android:height="116dp" android:gravity="bottom|fill_horizontal">
++        <shape><gradient android:angle="90" android:startColor="#EBFAFF" android:centerColor="#95C6E7" android:endColor="#080F22" /></shape>
++    </item>
++</layer-list>
 diff --git a/android/app/res/drawable/vi_launch.xml b/android/app/res/drawable/vi_launch.xml
 index 15bb83b16751..2c251f15dabc 100644
 --- a/android/app/res/drawable/vi_launch.xml
@@ -1780,11 +1794,12 @@ index 326ab7a6035d..67ead01f8144 100644
 +    <path android:fillColor="#55E4E6" android:pathData="M54,37 L54,52 L49,44 Z"/>
  </vector>
 diff --git a/android/app/res/layout/vi_pending.xml b/android/app/res/layout/vi_pending.xml
-index c633d4aa1fc8..06112aa789b0 100644
+index c633d4aa1fc8..a825bbb23055 100644
 --- a/android/app/res/layout/vi_pending.xml
 +++ b/android/app/res/layout/vi_pending.xml
 @@ -1,4 +1,4 @@
- <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/vi_paper">
+-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/vi_paper">
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fluorite_dawn">
      <ImageView android:layout_width="288dp" android:layout_height="288dp" android:layout_gravity="center" android:src="@drawable/vi_launch" android:importantForAccessibility="no"/>
 -    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:paddingHorizontal="20dp" android:gravity="center" android:text="@string/vi_line" android:fontFamily="sans-serif" android:textSize="20sp" android:textColor="#252525" android:includeFontPadding="false" android:breakStrategy="balanced"/>
 +    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:paddingHorizontal="20dp" android:gravity="center" android:text="@string/vi_line" android:fontFamily="sans-serif" android:letterSpacing="0.04" android:textSize="20sp" android:textColor="@color/vi_ink" android:includeFontPadding="false" android:breakStrategy="balanced"/>
@@ -1826,10 +1841,10 @@ index df589eb3e3ca..4c93f2cc8237 100644
                      fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                  if (!waiting && elapsed > 0 && (!running || elapsed >= 1000)) {
 diff --git a/android/features/ConversationUI.kt b/android/features/ConversationUI.kt
-index 55f0713e4940..fbe578258b26 100644
+index b7f102222484..433f61ca95ae 100644
 --- a/android/features/ConversationUI.kt
 +++ b/android/features/ConversationUI.kt
-@@ -179,4 +179,18 @@ internal fun ChatScreen.click(id:String, value:String="") {
+@@ -180,4 +180,18 @@ internal fun ChatScreen.click(id:String, value:String="") {
  @Composable
  internal fun ConversationUI(s:ChatScreen) {
 +    if (!s.trial) {
@@ -1848,7 +1863,7 @@ index 55f0713e4940..fbe578258b26 100644
 +    }
      val spec=s.spec
      val paper=Color(spec.paper)
-@@ -186,8 +200,7 @@ internal fun ConversationUI(s:ChatScreen) {
+@@ -187,8 +201,7 @@ internal fun ConversationUI(s:ChatScreen) {
      if (!s.trial || s.interactivePreview) BackHandler(enabled=panel!=null) { s.close() }
      LaunchedEffect(panel) { if (panel!=null) focus.clearFocus() }
 -    MaterialTheme(colorScheme=lightColorScheme(
@@ -1859,16 +1874,16 @@ index 55f0713e4940..fbe578258b26 100644
 +            FluoriteStage(Modifier.fillMaxSize())
              ChatNavigation(s, panel!=null) { openSidebar ->
                  Box(Modifier.fillMaxSize()) {
-@@ -219,6 +232,6 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
-             Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
-                 if (s.messages.length()==0 && (s.trial || !s.working)) {
+@@ -226,6 +239,6 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
+                     }
+                 } else if (s.messages.length()==0 && (s.trial || !s.working)) {
 -                    Column(Modifier.control(s,"home").verticalScroll(rememberScrollState())
 -                        .padding(horizontal=spec.gutter.dp,vertical=14.dp),
 +                    Column(Modifier.widthIn(max=600.dp).control(s,"home").verticalScroll(rememberScrollState())
 +                        .padding(vertical=8.dp),
                          horizontalAlignment=Alignment.CenterHorizontally,
                          verticalArrangement=Arrangement.spacedBy(18.dp)) {
-@@ -226,6 +239,14 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
+@@ -233,6 +246,14 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
                              val greeting = if (zh && spec.welcome == "What’s on your mind?") "想聊些什么？"
                                  else spec.welcome
 -                            Text(greeting, Modifier.control(s, id), fontSize=24.sp,
@@ -1885,25 +1900,14 @@ index 55f0713e4940..fbe578258b26 100644
 +                                letterSpacing=(-.7).sp, lineHeight=34.sp, textAlign=TextAlign.Center,
                                  fontWeight=FontWeight.SemiBold)
                          } else Component(s,id)
-@@ -648,8 +669,8 @@ private fun Thread(s:ChatScreen, extensions:TextExtensions) {
-                     if (!mine) AssistantMessage(text, spec)
-                     else Text(text,
--                        Modifier.widthIn(max=310.dp).background(Color(spec.bubble),RoundedCornerShape(spec.radius.dp))
-+                        Modifier.widthIn(max=310.dp).background(FluoritePorcelain,FluoriteCut)
-                             .padding(horizontal=16.dp,vertical=10.dp),
-                         fontSize=spec.body.sp,lineHeight=(spec.body+8).sp,
--                        letterSpacing=(-.12).sp, color=Color(spec.ink))
-+                        letterSpacing=(-.12).sp, color=Color(0xff0e223b))
-                 }
-                 if (mine && part.last) MessageAttachments(s,seq,generated=true)
-@@ -675,5 +696,5 @@ private fun Composer(
+@@ -719,5 +740,5 @@ private fun Composer(
  ) {
      var add by remember(s){ mutableStateOf(false) }
 -    val shape=RoundedCornerShape((s.spec.radius+6).dp)
 +    val shape=FluoriteCut
      val ink=Color(s.spec.ink)
      val selecting = !s.trial && s.host.attachments.selecting()
-@@ -691,6 +712,5 @@ private fun Composer(
+@@ -735,6 +756,5 @@ private fun Composer(
      Column(Modifier.fillMaxWidth().padding(start=12.dp,end=12.dp,top=7.dp,bottom=14.dp)
          .control(s,"@composer")
 -        .softEdge((s.spec.radius+6).dp)
@@ -1911,7 +1915,7 @@ index 55f0713e4940..fbe578258b26 100644
 +        .background(Brush.linearGradient(listOf(Color(0xff1c3454),Color(0xff0f203a))),shape).border(1.dp,Brush.horizontalGradient(listOf(Color(0xff314866),Color(0xff356a89))),shape)
          .clip(shape).animateContentSize(tween(160), alignment = Alignment.BottomCenter)
          .padding(horizontal=4.dp,vertical=4.dp)) {
-@@ -795,7 +815,7 @@ private fun Composer(
+@@ -840,7 +860,7 @@ private fun Composer(
                          contentAlignment=Alignment.Center) {
                          val background by animateColorAsState(if (ready) Color(s.spec.accent) else ink.copy(alpha=.07f), tween(120), label = "send readiness")
 -                        Box(Modifier.size(38.dp).background(background,CircleShape), contentAlignment=Alignment.Center) {
@@ -1921,6 +1925,16 @@ index 55f0713e4940..fbe578258b26 100644
 +                                Glyph(if(busy) "stop" else "send", if(ready) Color(s.spec.paper) else ink.copy(alpha=.56f))
                              }
                          }
+@@ -953,7 +973,7 @@ private fun LiveText(s: ChatScreen, seq: Int) {
+ @Composable private fun UserBubble(text:String,spec:ScreenSpec) {
+     Text(text,
+-        Modifier.widthIn(max=310.dp).background(Color(spec.bubble),RoundedCornerShape(spec.radius.dp))
++        Modifier.widthIn(max=310.dp).background(FluoritePorcelain,FluoriteCut)
+             .padding(horizontal=16.dp,vertical=10.dp),
+         fontSize=spec.body.sp,lineHeight=(spec.body+8).sp,
+-        letterSpacing=(-.12).sp, color=Color(spec.ink))
++        letterSpacing=(-.12).sp, color=Color(0xff0e223b))
+ }
 diff --git a/android/features/InlineQuestion.kt b/android/features/InlineQuestion.kt
 index 1a3640d106be..d4f1d47e9167 100644
 --- a/android/features/InlineQuestion.kt
@@ -2089,7 +2103,7 @@ index 83425085d709..0e0de7ce9d07 100644
          val style = LocalTextStyle.current.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium,
              lineHeight = 19.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
 diff --git a/android/skills/ui/SkillPages.kt b/android/skills/ui/SkillPages.kt
-index d932874ebf7f..890378f50fcd 100644
+index d932874ebf7f..a99d1792938e 100644
 --- a/android/skills/ui/SkillPages.kt
 +++ b/android/skills/ui/SkillPages.kt
 @@ -13,4 +13,5 @@ import androidx.compose.foundation.background
@@ -2110,12 +2124,12 @@ index d932874ebf7f..890378f50fcd 100644
 +// Native skill screens can supply their own dark labels and graphics.
 +@Composable internal fun SkillPaper(content: @Composable () -> Unit) {
 +    val scheme = lightColorScheme(
-+        surface = Color(0xfff3f9ff), onSurface = Color(0xff112238),
++        surfaceVariant=Color(0xffdfedf7), surface = Color(0xfff3f9ff), onSurface = Color(0xff112238),
 +        onSurfaceVariant = Color(0xff405974), primary = Color(0xff006580),
 +        secondary = Color(0xff295778), primaryContainer = Color(0xffcfedff),
 +        outlineVariant = Color(0xffc2d9e9), error = Color(0xffa12b44)
 +    )
-+    MaterialTheme(colorScheme = scheme) {
++    MaterialTheme(colorScheme = scheme, shapes=MaterialTheme.shapes.copy(large=FluoriteCut)) {
 +        Surface(modifier = Modifier.fillMaxWidth(), shape = FluoriteCut, color = scheme.surface,
 +            contentColor = scheme.onSurface) {
 +            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 18.dp),
@@ -2133,7 +2147,7 @@ index d932874ebf7f..890378f50fcd 100644
 -    Row(Modifier.fillMaxWidth().padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
 -        Text(label, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
 -        Text(value.ifBlank { "—" }, Modifier.weight(1f), textAlign = TextAlign.End,
-+    Row(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
++    Row(Modifier.fillMaxWidth().padding(vertical=3.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(
 +        listOf(Color(0xff142942),Color(0xff0d1d36))), FluoriteCut).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
 +        Text(label, Modifier.weight(1f), color = Color(0xffa7dff3), fontSize = 15.sp)
 +        Text(value.ifBlank { "—" }, Modifier.weight(1f), color=Color.White, textAlign = TextAlign.End,
@@ -2190,7 +2204,7 @@ index 000000000000..5643447882f2
 +</svg>
 diff --git a/application/skills/fluorite/native/FluoriteModule.kt b/application/skills/fluorite/native/FluoriteModule.kt
 new file mode 100644
-index 000000000000..e9d50adbedc6
+index 000000000000..e4db4f040792
 --- /dev/null
 +++ b/application/skills/fluorite/native/FluoriteModule.kt
 @@ -0,0 +1,87 @@
@@ -2249,7 +2263,7 @@ index 000000000000..e9d50adbedc6
 +        Box(Modifier.fillMaxWidth().heightIn(min=372.dp).clip(FluoriteCut).background(Color(0xff080f22))) {
 +            FluoriteStage(Modifier.matchParentSize(),phase)
 +            Column(Modifier.fillMaxWidth().padding(18.dp)) {
-+                Text("Sing My Pleasure", color=Color.White, fontSize=27.sp, lineHeight=33.sp,
++                Text("Sing my pleasure", color=Color.White, fontSize=27.sp, lineHeight=33.sp,
 +                    fontWeight=FontWeight.SemiBold, letterSpacing=(-.6).sp)
 +                Spacer(Modifier.height(12.dp))
 +                Text(t("Stage lights fade into the edges as you talk.", "对话开始，光退到舞台两侧。"),
@@ -2290,7 +2304,7 @@ index 000000000000..084cbb2057c3
 +{"description":"Stage light and reading contrast","entries":[{"title":"Voice","text":"Cyan filaments frame quiet midnight reading. Porcelain cuts distinguish your messages, cyan marks the current action."},{"title":"Motion","text":"Settle after a tap. Respect motion scale and never loop behind reading."}]}
 diff --git a/application/skills/fluorite/skill.json b/application/skills/fluorite/skill.json
 new file mode 100644
-index 000000000000..06b765f68c47
+index 000000000000..761ace71b6a2
 --- /dev/null
 +++ b/application/skills/fluorite/skill.json
 @@ -0,0 +1,37 @@
@@ -2301,7 +2315,7 @@ index 000000000000..06b765f68c47
 +  "id": "fluorite",
 +  "name": "Fluorite",
 +  "nameZh": "萤石",
-+  "version": "1.4.3",
++  "version": "1.4.4",
 +  "icon": "icon.svg",
 +  "nativeEntry": "FluoriteModule",
 +  "description": "A visual theme for Vivy. Stage lighting gives way to quiet blue conversations.",

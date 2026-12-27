@@ -53,7 +53,7 @@ internal class FluoriteModule : SkillModule, SkillPages {
         Box(Modifier.fillMaxWidth().heightIn(min=372.dp).clip(FluoriteCut).background(Color(0xff080f22))) {
             FluoriteStage(Modifier.matchParentSize(),phase)
             Column(Modifier.fillMaxWidth().padding(18.dp)) {
-                Text("Sing My Pleasure", color=Color.White, fontSize=27.sp, lineHeight=33.sp,
+                Text("Sing my pleasure", color=Color.White, fontSize=27.sp, lineHeight=33.sp,
                     fontWeight=FontWeight.SemiBold, letterSpacing=(-.6).sp)
                 Spacer(Modifier.height(12.dp))
                 Text(t("Stage lights fade into the edges as you talk.", "对话开始，光退到舞台两侧。"),

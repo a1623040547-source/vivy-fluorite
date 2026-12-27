@@ -47,8 +47,7 @@ internal fun FluoriteStage(modifier: Modifier, phase: Float = 0f) {
     })
 }
 
-internal fun Modifier.fluoriteBlend() = drawWithCache {
-    val dusk=Color(0xff080f22)
-    val falloff=Brush.verticalGradient(0f to dusk, .17f to Color.Transparent, .7f to Color.Transparent,1f to dusk)
-    onDrawWithContent { drawContent(); drawRect(falloff) }
+internal fun Modifier.fluoriteBlend() = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
+    val falloff=Brush.verticalGradient(0f to Color.Transparent, .22f to Color.White, .70f to Color.White,1f to Color.Transparent)
+    onDrawWithContent { drawContent(); drawRect(falloff,blendMode=BlendMode.DstIn) }
 }

@@ -384,7 +384,7 @@ index 852ddeb..d267d05 100644
                  Column(Modifier.widthIn(max=244.dp).padding(horizontal=16.dp,vertical=8.dp)){
                      Text(chat.title,maxLines=2,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.SemiBold)
 diff --git a/android/app/WorkspacePanel.kt b/android/app/WorkspacePanel.kt
-index f61d72f..479f49f 100644
+index ca1fecc..6e306cc 100644
 --- a/android/app/WorkspacePanel.kt
 +++ b/android/app/WorkspacePanel.kt
 @@ -8,7 +8,8 @@ import androidx.compose.foundation.lazy.items
@@ -519,7 +519,7 @@ index f61d72f..479f49f 100644
                  supportingText = { Text(idError ?: t("The package ID is permanent.","创建后包名固定。")) },
                  keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii,
                      autoCorrectEnabled = false, imeAction = ImeAction.Done),
-@@ -775,7 +819,7 @@ internal fun ChatDestination(host:Main,id:String,zh:Boolean,original:Boolean=fal
+@@ -763,7 +807,7 @@ internal fun ChatDestination(host:Main,id:String,zh:Boolean,original:Boolean=fal
          running -> if(zh)"查看任务进展" else "View progress"
          else -> if(zh)"查看目标会话" else "Open destination chat"
      }
@@ -546,10 +546,10 @@ index df589eb..4c93f2c 100644
                  if (!waiting && elapsed > 0 && (!running || elapsed >= 1000)) {
                      Text("  ·  " + elapsed.activityTime(zh), color = muted, fontSize = 13.sp, maxLines = 1)
 diff --git a/android/features/ConversationUI.kt b/android/features/ConversationUI.kt
-index 55f0713..fbe5782 100644
+index b7f1022..433f61c 100644
 --- a/android/features/ConversationUI.kt
 +++ b/android/features/ConversationUI.kt
-@@ -178,6 +178,20 @@ internal fun ChatScreen.click(id:String, value:String="") {
+@@ -179,6 +179,20 @@ internal fun ChatScreen.click(id:String, value:String="") {
  
  @Composable
  internal fun ConversationUI(s:ChatScreen) {
@@ -570,7 +570,7 @@ index 55f0713..fbe5782 100644
      val spec=s.spec
      val paper=Color(spec.paper)
      val ink=Color(spec.ink)
-@@ -185,10 +199,9 @@ internal fun ConversationUI(s:ChatScreen) {
+@@ -186,10 +200,9 @@ internal fun ConversationUI(s:ChatScreen) {
      val panel=spec.panels.firstOrNull { it.id==s.bindings.optString("panel") }
      if (!s.trial || s.interactivePreview) BackHandler(enabled=panel!=null) { s.close() }
      LaunchedEffect(panel) { if (panel!=null) focus.clearFocus() }
@@ -583,10 +583,10 @@ index 55f0713..fbe5782 100644
              ChatNavigation(s, panel!=null) { openSidebar ->
                  Box(Modifier.fillMaxSize()) {
                      ChatBody(s, openSidebar)
-@@ -218,15 +231,23 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
-             Strip(s,spec.top,"top",stripLimit)
-             Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
-                 if (s.messages.length()==0 && (s.trial || !s.working)) {
+@@ -225,15 +238,23 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
+                         UserBubble(s.arriving,spec)
+                     }
+                 } else if (s.messages.length()==0 && (s.trial || !s.working)) {
 -                    Column(Modifier.control(s,"home").verticalScroll(rememberScrollState())
 -                        .padding(horizontal=spec.gutter.dp,vertical=14.dp),
 +                    Column(Modifier.widthIn(max=600.dp).control(s,"home").verticalScroll(rememberScrollState())
@@ -611,20 +611,7 @@ index 55f0713..fbe5782 100644
                                  fontWeight=FontWeight.SemiBold)
                          } else Component(s,id)
                      }
-@@ -647,10 +668,10 @@ private fun Thread(s:ChatScreen, extensions:TextExtensions) {
-                 else if (showText && text.isNotBlank()) MessageTextActions(extensions, seq, if (part.body===part.original) text else part.original) {
-                     if (!mine) AssistantMessage(text, spec)
-                     else Text(text,
--                        Modifier.widthIn(max=310.dp).background(Color(spec.bubble),RoundedCornerShape(spec.radius.dp))
-+                        Modifier.widthIn(max=310.dp).background(FluoritePorcelain,FluoriteCut)
-                             .padding(horizontal=16.dp,vertical=10.dp),
-                         fontSize=spec.body.sp,lineHeight=(spec.body+8).sp,
--                        letterSpacing=(-.12).sp, color=Color(spec.ink))
-+                        letterSpacing=(-.12).sp, color=Color(0xff0e223b))
-                 }
-                 if (mine && part.last) MessageAttachments(s,seq,generated=true)
-                 if (card != null) PreviewCard(s, card, zh)
-@@ -674,7 +695,7 @@ private fun Composer(
+@@ -718,7 +739,7 @@ private fun Composer(
      extensions:TextExtensions, zh:Boolean
  ) {
      var add by remember(s){ mutableStateOf(false) }
@@ -633,7 +620,7 @@ index 55f0713..fbe5782 100644
      val ink=Color(s.spec.ink)
      val selecting = !s.trial && s.host.attachments.selecting()
      val compiling = !s.trial && s.host.buildTip.compiling
-@@ -690,8 +711,7 @@ private fun Composer(
+@@ -734,8 +755,7 @@ private fun Composer(
      val above=s.spec.composerAbove.filter(::visible)
      Column(Modifier.fillMaxWidth().padding(start=12.dp,end=12.dp,top=7.dp,bottom=14.dp)
          .control(s,"@composer")
@@ -643,7 +630,7 @@ index 55f0713..fbe5782 100644
          .clip(shape).animateContentSize(tween(160), alignment = Alignment.BottomCenter)
          .padding(horizontal=4.dp,vertical=4.dp)) {
          if (extraLimit > 0.dp) {
-@@ -794,9 +814,9 @@ private fun Composer(
+@@ -839,9 +859,9 @@ private fun Composer(
                          },
                          contentAlignment=Alignment.Center) {
                          val background by animateColorAsState(if (ready) Color(s.spec.accent) else ink.copy(alpha=.07f), tween(120), label = "send readiness")
@@ -655,6 +642,17 @@ index 55f0713..fbe5782 100644
                              }
                          }
                      }
+@@ -952,8 +972,8 @@ private fun LiveText(s: ChatScreen, seq: Int) {
+ 
+ @Composable private fun UserBubble(text:String,spec:ScreenSpec) {
+     Text(text,
+-        Modifier.widthIn(max=310.dp).background(Color(spec.bubble),RoundedCornerShape(spec.radius.dp))
++        Modifier.widthIn(max=310.dp).background(FluoritePorcelain,FluoriteCut)
+             .padding(horizontal=16.dp,vertical=10.dp),
+         fontSize=spec.body.sp,lineHeight=(spec.body+8).sp,
+-        letterSpacing=(-.12).sp, color=Color(spec.ink))
++        letterSpacing=(-.12).sp, color=Color(0xff0e223b))
+ }
 diff --git a/android/features/InlineQuestion.kt b/android/features/InlineQuestion.kt
 index 1a3640d..d4f1d47 100644
 --- a/android/features/InlineQuestion.kt
@@ -841,7 +839,7 @@ index 8342508..0e0de7c 100644
              lineHeight = 19.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
          BoxWithConstraints(contentAlignment = Alignment.TopCenter) {
 diff --git a/android/skills/ui/SkillPages.kt b/android/skills/ui/SkillPages.kt
-index d932874..890378f 100644
+index d932874..a99d179 100644
 --- a/android/skills/ui/SkillPages.kt
 +++ b/android/skills/ui/SkillPages.kt
 @@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
@@ -865,12 +863,12 @@ index d932874..890378f 100644
 +// Native skill screens can supply their own dark labels and graphics.
 +@Composable internal fun SkillPaper(content: @Composable () -> Unit) {
 +    val scheme = lightColorScheme(
-+        surface = Color(0xfff3f9ff), onSurface = Color(0xff112238),
++        surfaceVariant=Color(0xffdfedf7), surface = Color(0xfff3f9ff), onSurface = Color(0xff112238),
 +        onSurfaceVariant = Color(0xff405974), primary = Color(0xff006580),
 +        secondary = Color(0xff295778), primaryContainer = Color(0xffcfedff),
 +        outlineVariant = Color(0xffc2d9e9), error = Color(0xffa12b44)
 +    )
-+    MaterialTheme(colorScheme = scheme) {
++    MaterialTheme(colorScheme = scheme, shapes=MaterialTheme.shapes.copy(large=FluoriteCut)) {
 +        Surface(modifier = Modifier.fillMaxWidth(), shape = FluoriteCut, color = scheme.surface,
 +            contentColor = scheme.onSurface) {
 +            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 18.dp),
@@ -890,7 +888,7 @@ index d932874..890378f 100644
 -    Row(Modifier.fillMaxWidth().padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
 -        Text(label, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
 -        Text(value.ifBlank { "—" }, Modifier.weight(1f), textAlign = TextAlign.End,
-+    Row(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
++    Row(Modifier.fillMaxWidth().padding(vertical=3.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(
 +        listOf(Color(0xff142942),Color(0xff0d1d36))), FluoriteCut).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
 +        Text(label, Modifier.weight(1f), color = Color(0xffa7dff3), fontSize = 15.sp)
 +        Text(value.ifBlank { "—" }, Modifier.weight(1f), color=Color.White, textAlign = TextAlign.End,

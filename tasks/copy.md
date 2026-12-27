@@ -4,9 +4,9 @@
 |---|---|---|
 |目录|萤石 · Vivy 界面主题|Fluorite · A theme for Vivy|
 |简介|把《Vivy》的舞台光带进日常对话。|Stage lighting from the world of Vivy, reimagined for everyday conversations.|
-|应用空间|两束光交汇成 V。进入对话，浅蓝的光只落在你选中的那一项。|Two beams meet in a V. In chat, a wash of blue marks your selection.|
+|应用空间|对话开始，光退到舞台两侧。|Stage lights fade into the edges as you talk.|
 
-应用空间配真实的开屏与会话选中画面。若实际页面未采用这个选中效果，删去后一句。两个语言版本按界面语言择一，开屏只保留原句 Sing my pleasure。
+应用空间只演示本地场景切换，不发送消息。两个语言版本按界面语言择一，开屏只保留原句 Sing my pleasure。
 
 ## 创意依据
 

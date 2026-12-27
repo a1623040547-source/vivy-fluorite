@@ -1,4 +1,4 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/vi_paper">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fluorite_dawn">
     <ImageView android:layout_width="288dp" android:layout_height="288dp" android:layout_gravity="center" android:src="@drawable/vi_launch" android:importantForAccessibility="no"/>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:paddingHorizontal="20dp" android:gravity="center" android:text="@string/vi_line" android:fontFamily="sans-serif" android:letterSpacing="0.04" android:textSize="20sp" android:textColor="@color/vi_ink" android:includeFontPadding="false" android:breakStrategy="balanced"/>
 </FrameLayout>
