@@ -1,10 +1,10 @@
 diff --git a/.skill/skills.json b/.skill/skills.json
 new file mode 100644
-index 000000000000..1e29973d50ba
+index 000000000000..953f93b387e3
 --- /dev/null
 +++ b/.skill/skills.json
 @@ -0,0 +1 @@
-+{"fluorite":"1.4.2"}
++{"fluorite":"1.4.3"}
 diff --git a/android/app/AppPages.kt b/android/app/AppPages.kt
 index 2d50114dbfa6..312b35c6b241 100644
 --- a/android/app/AppPages.kt
@@ -92,10 +92,10 @@ index d1140e259993..9c11b29714ab 100644
              verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
 diff --git a/android/app/FluoriteStage.kt b/android/app/FluoriteStage.kt
 new file mode 100644
-index 000000000000..0684dd6f3dcf
+index 000000000000..7bbf222f929b
 --- /dev/null
 +++ b/android/app/FluoriteStage.kt
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,54 @@
 +package app.vivy.android
 +
 +import androidx.compose.foundation.shape.CutCornerShape
@@ -107,6 +107,7 @@ index 000000000000..0684dd6f3dcf
 +import androidx.compose.ui.graphics.*
 +import androidx.compose.ui.unit.dp
 +
++internal val FluoritePorcelain = Brush.horizontalGradient(listOf(Color(0xfff8fcff),Color(0xffd3edf9),Color(0xffb1d8ee),Color(0xffe6faff)))
 +internal val FluoriteCut = CutCornerShape(0.dp,14.dp,0.dp,14.dp)
 +
 +@Composable
@@ -201,7 +202,7 @@ index e409784eebf4..01a1ac2213b9 100644
          require(header.size == 3 && header.toSet() == setOf("sidebar","title","new")) { "Keep all header controls" }
          require(home.count { it == "welcome" } <= 1) { "Duplicate welcome" }
 diff --git a/android/app/SessionMenu.kt b/android/app/SessionMenu.kt
-index 852ddebcc672..1be052781e67 100644
+index 852ddebcc672..d267d0581b2a 100644
 --- a/android/app/SessionMenu.kt
 +++ b/android/app/SessionMenu.kt
 @@ -13,5 +13,4 @@ import androidx.compose.foundation.lazy.rememberLazyListState
@@ -279,6 +280,13 @@ index 852ddebcc672..1be052781e67 100644
 +    val ink = Color(0xfff4f9ff)
      val muted = ink.copy(alpha = .69f)
      val sessions = s.host.sessions
+@@ -235,5 +261,5 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
+                         else -> "${chat.count} messages"
+                     }
+-                    chat.copy(excerpt = listOf(chat.project,time.format(java.util.Date(chat.updated)),snippet).filter{it.isNotBlank()}.joinToString(" · "))
++                    chat.copy(excerpt = listOf(chat.project,snippet,time.format(java.util.Date(chat.updated))).filter{it.isNotBlank()}.joinToString(" · "))
+                 }
+             }.getOrNull()
 @@ -281,5 +307,5 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
      }
  
@@ -376,7 +384,7 @@ index 852ddebcc672..1be052781e67 100644
 -                if (chat.status == "Running") Box(Modifier.size(6.dp).background(Color(0xff245db3), CircleShape))
 -                Text(status, color = ink.copy(alpha = .68f), fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
 +                if (chat.status == "Running") Box(Modifier.size(6.dp).background(if(current) Color(0xff13618a) else Color(0xff8de8ff), CircleShape))
-+                Text(status, color = foreground.copy(alpha = .78f), fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
++                Text(status, color = foreground.copy(alpha = .78f), fontSize = 13.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
              }
          }
 @@ -494,5 +520,5 @@ private fun ChatItem(
@@ -1818,7 +1826,7 @@ index df589eb3e3ca..4c93f2cc8237 100644
                      fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                  if (!waiting && elapsed > 0 && (!running || elapsed >= 1000)) {
 diff --git a/android/features/ConversationUI.kt b/android/features/ConversationUI.kt
-index 55f0713e4940..f5fc66463157 100644
+index 55f0713e4940..fbe578258b26 100644
 --- a/android/features/ConversationUI.kt
 +++ b/android/features/ConversationUI.kt
 @@ -179,4 +179,18 @@ internal fun ChatScreen.click(id:String, value:String="") {
@@ -1881,7 +1889,7 @@ index 55f0713e4940..f5fc66463157 100644
                      if (!mine) AssistantMessage(text, spec)
                      else Text(text,
 -                        Modifier.widthIn(max=310.dp).background(Color(spec.bubble),RoundedCornerShape(spec.radius.dp))
-+                        Modifier.widthIn(max=310.dp).background(Brush.horizontalGradient(listOf(Color(0xfff8fcff),Color(0xffd3edf9),Color(0xffb1d8ee),Color(0xffe6faff))),FluoriteCut)
++                        Modifier.widthIn(max=310.dp).background(FluoritePorcelain,FluoriteCut)
                              .padding(horizontal=16.dp,vertical=10.dp),
                          fontSize=spec.body.sp,lineHeight=(spec.body+8).sp,
 -                        letterSpacing=(-.12).sp, color=Color(spec.ink))
@@ -1948,7 +1956,7 @@ index 1a3640d106be..d4f1d47e9167 100644
                  Text(when{
                      index<count-1->t("Next","下一题")
 diff --git a/android/skills/ui/SkillLibraryPage.kt b/android/skills/ui/SkillLibraryPage.kt
-index 83425085d709..61169441c9d7 100644
+index 83425085d709..0e0de7ce9d07 100644
 --- a/android/skills/ui/SkillLibraryPage.kt
 +++ b/android/skills/ui/SkillLibraryPage.kt
 @@ -7,5 +7,5 @@ import androidx.compose.foundation.lazy.grid.GridCells
@@ -1958,14 +1966,20 @@ index 83425085d709..61169441c9d7 100644
 +import androidx.compose.ui.graphics.Brush
  import androidx.compose.material3.*
  import androidx.compose.runtime.*
-@@ -28,5 +28,5 @@ internal fun openSkillLibrary(s: ChatScreen) {
+@@ -13,4 +13,5 @@ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clip
++import androidx.compose.ui.draw.drawWithCache
+ import androidx.compose.ui.draw.rotate
+ import androidx.compose.ui.graphics.Color
+@@ -28,5 +29,5 @@ internal fun openSkillLibrary(s: ChatScreen) {
      val zh = host.resources.configuration.locales[0].language == "zh"
      fun t(en: String, cn: String) = if (zh) cn else en
 -    val ink = Color(s.spec.ink)
 +    val ink = Color(0xfff3f9ff)
      val all = library.installed().filter { it.visible }
      val members = all.flatMap { it.members }.toSet()
-@@ -49,14 +49,21 @@ internal fun openSkillLibrary(s: ChatScreen) {
+@@ -49,14 +50,22 @@ internal fun openSkillLibrary(s: ChatScreen) {
                  if (page.isShowing && key != route && supported(key)) visit(root, item, key)
              }
 -            if (supported(route)) provider?.Page(host, route, zh, open)
@@ -1979,7 +1993,8 @@ index 83425085d709..61169441c9d7 100644
 -                            SkillRow(child, ink, false) { if (page.isShowing) visit(root, child) }
 -                        }
 +            if (supported(route) || children.isEmpty()) {
-+                SkillPaper {
++                if (supported(route) && provider?.drawsSurface == true) provider.Page(host,route,zh,open)
++                else SkillPaper {
 +                    if (supported(route)) provider?.Page(host, route, zh, open)
 +                    else SkillDetail(item, MaterialTheme.colorScheme.onSurface, zh)
 +                }
@@ -1997,7 +2012,7 @@ index 83425085d709..61169441c9d7 100644
 +                        SkillRow(child, ink, false) { if (page.isShowing) visit(root, child) }
                      }
                  }
-@@ -81,17 +88,34 @@ internal fun openSkillLibrary(s: ChatScreen) {
+@@ -81,17 +90,48 @@ internal fun openSkillLibrary(s: ChatScreen) {
  }
  
 +private val porcelain = Brush.linearGradient(
@@ -2007,9 +2022,23 @@ index 83425085d709..61169441c9d7 100644
 +
 +@Composable
 +private fun SkillFacet(item: InstalledSkill, side: Int) {
-+    Box(Modifier.size(side.dp).clip(FluoriteCut).background(porcelain),
++    val facet=Brush.linearGradient(0f to Color(0xff285574),.56f to Color(0xff173454),
++        .57f to Color(0xff20496a),1f to Color(0xff132846))
++    Box(Modifier.size(side.dp).clip(FluoriteCut).background(facet),
 +        contentAlignment = Alignment.Center) {
-+        SkillIcon(item.icon, item.name, Modifier.size((side * .56f).dp))
++        val tint=if (side>44) Modifier else Modifier.drawWithCache {
++            val paint=androidx.compose.ui.graphics.Paint().apply {
++                colorFilter=androidx.compose.ui.graphics.ColorFilter.tint(Color(0xffb5f1ff))
++            }
++            onDrawWithContent {
++                val canvas=drawContext.canvas
++                canvas.saveLayer(androidx.compose.ui.geometry.Rect(androidx.compose.ui.geometry.Offset.Zero,size),paint)
++                drawContent()
++                canvas.restore()
++            }
++        }
++        val emblem=if(side>44) Modifier.clip(FluoriteCut).background(porcelain).padding(7.dp) else tint
++        SkillIcon(item.icon,item.name,Modifier.size((side * (if(side>44) .84f else .58f)).dp).then(emblem))
 +    }
 +}
 +
@@ -2040,13 +2069,13 @@ index 83425085d709..61169441c9d7 100644
 +        Glyph("arrow", if (featured) foreground else Color(0xff8de8ff), Modifier.size(18.dp).rotate(-90f))
      }
  }
-@@ -115,5 +139,4 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
+@@ -115,5 +155,4 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
                  Column(Modifier.padding(bottom = 22.dp)) {
                      SkillRow(core, ink, true) { open(core) }
 -                    HorizontalDivider()
                  }
              }
-@@ -128,9 +151,9 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
+@@ -128,9 +167,9 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
  private fun SkillTile(item: InstalledSkill, ink: Color, open: () -> Unit) {
      val name = item.name
 -    Column(Modifier.fillMaxWidth().heightIn(min=100.dp).clip(RoundedCornerShape(20.dp))
@@ -2060,7 +2089,7 @@ index 83425085d709..61169441c9d7 100644
          val style = LocalTextStyle.current.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium,
              lineHeight = 19.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
 diff --git a/android/skills/ui/SkillPages.kt b/android/skills/ui/SkillPages.kt
-index d932874ebf7f..6159f22ef237 100644
+index d932874ebf7f..890378f50fcd 100644
 --- a/android/skills/ui/SkillPages.kt
 +++ b/android/skills/ui/SkillPages.kt
 @@ -13,4 +13,5 @@ import androidx.compose.foundation.background
@@ -2069,7 +2098,13 @@ index d932874ebf7f..6159f22ef237 100644
 +import androidx.compose.ui.graphics.Color
  import androidx.compose.ui.Alignment
  import androidx.compose.ui.text.font.FontWeight
-@@ -28,4 +29,21 @@ internal interface SkillPages {
+@@ -23,4 +24,5 @@ import kotlinx.coroutines.withContext
+ internal interface SkillPages {
+     val routes:Set<String>
++    val drawsSurface:Boolean get() = false
+     fun ownsScroll(route:String) = false
+     @Composable fun Home(host:Main,item:InstalledSkill, zh:Boolean, open:(String)->Unit) {}
+@@ -28,4 +30,21 @@ internal interface SkillPages {
  }
  
 +// Native skill screens can supply their own dark labels and graphics.
@@ -2091,6 +2126,19 @@ index d932874ebf7f..6159f22ef237 100644
 +
  @Composable internal fun SkillTitle(text:String) {
      Text(text, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
+@@ -58,8 +77,8 @@ internal interface SkillPages {
+ 
+ @Composable internal fun SkillField(label: String, value: String) {
+-    HorizontalDivider()
+-    Row(Modifier.fillMaxWidth().padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+-        Text(label, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
+-        Text(value.ifBlank { "—" }, Modifier.weight(1f), textAlign = TextAlign.End,
++    Row(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
++        listOf(Color(0xff142942),Color(0xff0d1d36))), FluoriteCut).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
++        Text(label, Modifier.weight(1f), color = Color(0xffa7dff3), fontSize = 15.sp)
++        Text(value.ifBlank { "—" }, Modifier.weight(1f), color=Color.White, textAlign = TextAlign.End,
+             fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+     }
 diff --git a/application/presentation/dialogs.json b/application/presentation/dialogs.json
 index 3bf1e4b5dbc2..cf4088116ff2 100644
 --- a/application/presentation/dialogs.json
@@ -2142,10 +2190,10 @@ index 000000000000..5643447882f2
 +</svg>
 diff --git a/application/skills/fluorite/native/FluoriteModule.kt b/application/skills/fluorite/native/FluoriteModule.kt
 new file mode 100644
-index 000000000000..e35e39e866b3
+index 000000000000..e9d50adbedc6
 --- /dev/null
 +++ b/application/skills/fluorite/native/FluoriteModule.kt
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,87 @@
 +package app.vivy.android
 +
 +import androidx.compose.animation.core.animateFloatAsState
@@ -2170,6 +2218,7 @@ index 000000000000..e35e39e866b3
 +internal class FluoriteModule : SkillModule, SkillPages {
 +    override val id = "fluorite"
 +    override val actions = setOf("palette")
++    override val drawsSurface = true
 +    override val routes = setOf("stage")
 +
 +    private fun contrast(foreground: Int, background: Int): Double {
@@ -2193,33 +2242,42 @@ index 000000000000..e35e39e866b3
 +    @Composable
 +    override fun Page(host: Main, route: String, zh: Boolean, open: (String) -> Unit) {
 +        fun t(en: String, cn: String) = if (zh) cn else en
-+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-+            Text("Sing My Pleasure", Modifier.fillMaxWidth(), color=androidx.compose.material3.MaterialTheme.colorScheme.onSurface, fontSize=30.sp,
-+                lineHeight=38.sp, letterSpacing=(-.7).sp, fontWeight=FontWeight.SemiBold)
-+            Spacer(Modifier.height(8.dp))
-+            Text(t("A stage light opens each new chat. Once you send a message, the portrait gives way to your words.",
-+                "新会话亮起舞台光。发出第一句话，肖像退场，留给文字一片深蓝。"),
-+                Modifier.fillMaxWidth(), color=Color(0xff4c627b), fontSize=16.sp, lineHeight=25.sp)
-+            Spacer(Modifier.height(22.dp))
-+            var forward by remember { mutableStateOf(false) }
-+            val phase by animateFloatAsState(if (forward) 1f else 0f, tween(760), label = "Fluorite")
-+            val tap = t("Tap to preview the light effect", "轻触预览光效")
-+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0xff080f22))
-+                .clickable(role = Role.Button, onClickLabel = tap) { forward = !forward }
-+                .padding(top = 6.dp,bottom=20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-+                FluoriteStage(Modifier.fillMaxWidth().aspectRatio(2.1f), phase)
-+                Text(tap, color = Color(0xff8de8ff), fontSize = 15.sp,lineHeight=22.sp)
++        var sent by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
++        val phase by animateFloatAsState(if (sent) 1f else 0f, tween(420), label = "Stage light")
++        val frost=Color(0xff8de8ff)
++        val label=if (sent) t("Replay the scene", "重看演示") else t("Preview a conversation", "预览对话")
++        Box(Modifier.fillMaxWidth().heightIn(min=372.dp).clip(FluoriteCut).background(Color(0xff080f22))) {
++            FluoriteStage(Modifier.matchParentSize(),phase)
++            Column(Modifier.fillMaxWidth().padding(18.dp)) {
++                Text("Sing My Pleasure", color=Color.White, fontSize=27.sp, lineHeight=33.sp,
++                    fontWeight=FontWeight.SemiBold, letterSpacing=(-.6).sp)
++                Spacer(Modifier.height(12.dp))
++                Text(t("Stage lights fade into the edges as you talk.", "对话开始，光退到舞台两侧。"),
++                    color=Color(0xffbbd5ef),fontSize=15.sp,lineHeight=22.sp)
++                Spacer(Modifier.height(32.dp))
++                androidx.compose.animation.Crossfade(sent, Modifier.fillMaxWidth().heightIn(min=144.dp),
++                    animationSpec=tween(240),label="Scene") { active ->
++                    if (!active) {
++                        Box(Modifier.fillMaxWidth().height(144.dp),contentAlignment=Alignment.Center) {
++                            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.vi_launch),
++                                null,Modifier.size(144.dp))
++                        }
++                    } else Column(Modifier.fillMaxWidth()) {
++                        Text(t("Where did the light go?", "光去了哪里？"), Modifier.align(Alignment.End)
++                            .background(FluoritePorcelain,FluoriteCut).padding(horizontal=16.dp,vertical=10.dp),
++                            color=Color(0xff0e223b),fontSize=16.sp,lineHeight=24.sp)
++                        Spacer(Modifier.height(20.dp))
++                        Text(t("Here, along the edge of your message.", "在你发出的消息边缘。"),
++                            color=Color.White,fontSize=16.sp,lineHeight=24.sp)
++                    }
++                }
++                Spacer(Modifier.height(30.dp))
++                Row(Modifier.align(Alignment.End).clip(FluoriteCut).background(frost)
++                    .clickable(role=Role.Button){ sent=!sent }.heightIn(min=48.dp).padding(horizontal=16.dp),
++                    verticalAlignment=Alignment.CenterVertically){
++                    Text(label,color=Color(0xff0e223b),fontWeight=FontWeight.SemiBold,fontSize=15.sp)
++                }
 +            }
-+            Spacer(Modifier.height(28.dp))
-+            Text(t("Conversation preview", "对话预览"), Modifier.fillMaxWidth(), color=Color(0xff4c627b),fontSize=14.sp)
-+            Spacer(Modifier.height(16.dp))
-+            Text(t("Where does the light go?", "灯光去了哪里？"), Modifier.align(Alignment.End)
-+                .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xffddeeff),Color(0xffe2e9fd))),
-+                    FluoriteCut).padding(horizontal=16.dp,vertical=10.dp),
-+                color=androidx.compose.material3.MaterialTheme.colorScheme.onSurface,fontSize=16.sp, lineHeight=24.sp)
-+            Spacer(Modifier.height(16.dp))
-+            Text(t("It softens into the blue of your message.", "它化进了消息里那一抹浅蓝。"),
-+                Modifier.fillMaxWidth(),color=androidx.compose.material3.MaterialTheme.colorScheme.onSurface,fontSize=16.sp,lineHeight=24.sp)
 +        }
 +    }
 +}
@@ -2232,7 +2290,7 @@ index 000000000000..084cbb2057c3
 +{"description":"Stage light and reading contrast","entries":[{"title":"Voice","text":"Cyan filaments frame quiet midnight reading. Porcelain cuts distinguish your messages, cyan marks the current action."},{"title":"Motion","text":"Settle after a tap. Respect motion scale and never loop behind reading."}]}
 diff --git a/application/skills/fluorite/skill.json b/application/skills/fluorite/skill.json
 new file mode 100644
-index 000000000000..8c6e5251cbc5
+index 000000000000..06b765f68c47
 --- /dev/null
 +++ b/application/skills/fluorite/skill.json
 @@ -0,0 +1,37 @@
@@ -2243,7 +2301,7 @@ index 000000000000..8c6e5251cbc5
 +  "id": "fluorite",
 +  "name": "Fluorite",
 +  "nameZh": "萤石",
-+  "version": "1.4.2",
++  "version": "1.4.3",
 +  "icon": "icon.svg",
 +  "nativeEntry": "FluoriteModule",
 +  "description": "A visual theme for Vivy. Stage lighting gives way to quiet blue conversations.",

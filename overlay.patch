@@ -161,7 +161,7 @@ index e409784..01a1ac2 100644
          require(home.count { it == "welcome" } <= 1) { "Duplicate welcome" }
          val ids = components.map { it.id } + panels.map { it.id }
 diff --git a/android/app/SessionMenu.kt b/android/app/SessionMenu.kt
-index 852ddeb..1be0527 100644
+index 852ddeb..d267d05 100644
 --- a/android/app/SessionMenu.kt
 +++ b/android/app/SessionMenu.kt
 @@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
@@ -249,6 +249,15 @@ index 852ddeb..1be0527 100644
      val muted = ink.copy(alpha = .69f)
      val sessions = s.host.sessions
      val scope=rememberCoroutineScope()
+@@ -234,7 +260,7 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
+                         chat.count == 1 -> "1 message"
+                         else -> "${chat.count} messages"
+                     }
+-                    chat.copy(excerpt = listOf(chat.project,time.format(java.util.Date(chat.updated)),snippet).filter{it.isNotBlank()}.joinToString(" · "))
++                    chat.copy(excerpt = listOf(chat.project,snippet,time.format(java.util.Date(chat.updated))).filter{it.isNotBlank()}.joinToString(" · "))
+                 }
+             }.getOrNull()
+         }
 @@ -280,7 +306,7 @@ private fun ChatList(s: ChatScreen, history: LazyListState, dismiss: (() -> Unit
          }
      }
@@ -363,7 +372,7 @@ index 852ddeb..1be0527 100644
 -                if (chat.status == "Running") Box(Modifier.size(6.dp).background(Color(0xff245db3), CircleShape))
 -                Text(status, color = ink.copy(alpha = .68f), fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
 +                if (chat.status == "Running") Box(Modifier.size(6.dp).background(if(current) Color(0xff13618a) else Color(0xff8de8ff), CircleShape))
-+                Text(status, color = foreground.copy(alpha = .78f), fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
++                Text(status, color = foreground.copy(alpha = .78f), fontSize = 13.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
              }
          }
          Box {
@@ -537,7 +546,7 @@ index df589eb..4c93f2c 100644
                  if (!waiting && elapsed > 0 && (!running || elapsed >= 1000)) {
                      Text("  ·  " + elapsed.activityTime(zh), color = muted, fontSize = 13.sp, maxLines = 1)
 diff --git a/android/features/ConversationUI.kt b/android/features/ConversationUI.kt
-index 55f0713..f5fc664 100644
+index 55f0713..fbe5782 100644
 --- a/android/features/ConversationUI.kt
 +++ b/android/features/ConversationUI.kt
 @@ -178,6 +178,20 @@ internal fun ChatScreen.click(id:String, value:String="") {
@@ -607,7 +616,7 @@ index 55f0713..f5fc664 100644
                      if (!mine) AssistantMessage(text, spec)
                      else Text(text,
 -                        Modifier.widthIn(max=310.dp).background(Color(spec.bubble),RoundedCornerShape(spec.radius.dp))
-+                        Modifier.widthIn(max=310.dp).background(Brush.horizontalGradient(listOf(Color(0xfff8fcff),Color(0xffd3edf9),Color(0xffb1d8ee),Color(0xffe6faff))),FluoriteCut)
++                        Modifier.widthIn(max=310.dp).background(FluoritePorcelain,FluoriteCut)
                              .padding(horizontal=16.dp,vertical=10.dp),
                          fontSize=spec.body.sp,lineHeight=(spec.body+8).sp,
 -                        letterSpacing=(-.12).sp, color=Color(spec.ink))
@@ -687,10 +696,10 @@ index 1a3640d..d4f1d47 100644
                      index<count-1->t("Next","下一题")
                      count>1->t("Submit $count answers","提交 ${count} 项回答")
 diff --git a/android/skills/ui/SkillLibraryPage.kt b/android/skills/ui/SkillLibraryPage.kt
-index 8342508..6116944 100644
+index 8342508..0e0de7c 100644
 --- a/android/skills/ui/SkillLibraryPage.kt
 +++ b/android/skills/ui/SkillLibraryPage.kt
-@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.*
+@@ -6,12 +6,13 @@ import androidx.compose.foundation.layout.*
  import androidx.compose.foundation.lazy.grid.GridCells
  import androidx.compose.foundation.lazy.grid.GridItemSpan
  import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -699,7 +708,13 @@ index 8342508..6116944 100644
  import androidx.compose.material3.*
  import androidx.compose.runtime.*
  import androidx.compose.ui.Alignment
-@@ -27,7 +27,7 @@ internal fun openSkillLibrary(s: ChatScreen) {
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clip
++import androidx.compose.ui.draw.drawWithCache
+ import androidx.compose.ui.draw.rotate
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.semantics.*
+@@ -27,7 +28,7 @@ internal fun openSkillLibrary(s: ChatScreen) {
      val library = host.skills.library
      val zh = host.resources.configuration.locales[0].language == "zh"
      fun t(en: String, cn: String) = if (zh) cn else en
@@ -708,7 +723,7 @@ index 8342508..6116944 100644
      val all = library.installed().filter { it.visible }
      val members = all.flatMap { it.members }.toSet()
      val entries = all.filter { it.id !in members }.sortedBy { it.id != CoreCatalog.ID }
-@@ -48,16 +48,23 @@ internal fun openSkillLibrary(s: ChatScreen) {
+@@ -48,16 +49,24 @@ internal fun openSkillLibrary(s: ChatScreen) {
              val open: (String) -> Unit = { key ->
                  if (page.isShowing && key != route && supported(key)) visit(root, item, key)
              }
@@ -723,7 +738,8 @@ index 8342508..6116944 100644
 -                            SkillRow(child, ink, false) { if (page.isShowing) visit(root, child) }
 -                        }
 +            if (supported(route) || children.isEmpty()) {
-+                SkillPaper {
++                if (supported(route) && provider?.drawsSurface == true) provider.Page(host,route,zh,open)
++                else SkillPaper {
 +                    if (supported(route)) provider?.Page(host, route, zh, open)
 +                    else SkillDetail(item, MaterialTheme.colorScheme.onSurface, zh)
 +                }
@@ -742,7 +758,7 @@ index 8342508..6116944 100644
                      }
                  }
              }
-@@ -80,19 +87,36 @@ internal fun openSkillLibrary(s: ChatScreen) {
+@@ -80,19 +89,50 @@ internal fun openSkillLibrary(s: ChatScreen) {
      }
  }
  
@@ -753,9 +769,23 @@ index 8342508..6116944 100644
 +
 +@Composable
 +private fun SkillFacet(item: InstalledSkill, side: Int) {
-+    Box(Modifier.size(side.dp).clip(FluoriteCut).background(porcelain),
++    val facet=Brush.linearGradient(0f to Color(0xff285574),.56f to Color(0xff173454),
++        .57f to Color(0xff20496a),1f to Color(0xff132846))
++    Box(Modifier.size(side.dp).clip(FluoriteCut).background(facet),
 +        contentAlignment = Alignment.Center) {
-+        SkillIcon(item.icon, item.name, Modifier.size((side * .56f).dp))
++        val tint=if (side>44) Modifier else Modifier.drawWithCache {
++            val paint=androidx.compose.ui.graphics.Paint().apply {
++                colorFilter=androidx.compose.ui.graphics.ColorFilter.tint(Color(0xffb5f1ff))
++            }
++            onDrawWithContent {
++                val canvas=drawContext.canvas
++                canvas.saveLayer(androidx.compose.ui.geometry.Rect(androidx.compose.ui.geometry.Offset.Zero,size),paint)
++                drawContent()
++                canvas.restore()
++            }
++        }
++        val emblem=if(side>44) Modifier.clip(FluoriteCut).background(porcelain).padding(7.dp) else tint
++        SkillIcon(item.icon,item.name,Modifier.size((side * (if(side>44) .84f else .58f)).dp).then(emblem))
 +    }
 +}
 +
@@ -787,7 +817,7 @@ index 8342508..6116944 100644
      }
  }
  
-@@ -114,7 +138,6 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
+@@ -114,7 +154,6 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
              if (core != null) item(span = { GridItemSpan(maxLineSpan) }) {
                  Column(Modifier.padding(bottom = 22.dp)) {
                      SkillRow(core, ink, true) { open(core) }
@@ -795,7 +825,7 @@ index 8342508..6116944 100644
                  }
              }
              items(tiles.size, key = { tiles[it].id }) { index ->
-@@ -127,11 +150,11 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
+@@ -127,11 +166,11 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
  @Composable
  private fun SkillTile(item: InstalledSkill, ink: Color, open: () -> Unit) {
      val name = item.name
@@ -811,7 +841,7 @@ index 8342508..6116944 100644
              lineHeight = 19.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
          BoxWithConstraints(contentAlignment = Alignment.TopCenter) {
 diff --git a/android/skills/ui/SkillPages.kt b/android/skills/ui/SkillPages.kt
-index d932874..6159f22 100644
+index d932874..890378f 100644
 --- a/android/skills/ui/SkillPages.kt
 +++ b/android/skills/ui/SkillPages.kt
 @@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
@@ -822,7 +852,13 @@ index d932874..6159f22 100644
  import androidx.compose.ui.Alignment
  import androidx.compose.ui.text.font.FontWeight
  import androidx.compose.ui.text.style.TextAlign
-@@ -27,6 +28,23 @@ internal interface SkillPages {
+@@ -22,11 +23,29 @@ import kotlinx.coroutines.withContext
+ /** Only compiled modules supply pages. Route IDs are local to their installed binding. */
+ internal interface SkillPages {
+     val routes:Set<String>
++    val drawsSurface:Boolean get() = false
+     fun ownsScroll(route:String) = false
+     @Composable fun Home(host:Main,item:InstalledSkill, zh:Boolean, open:(String)->Unit) {}
      @Composable fun Page(host:Main, route:String, zh:Boolean,open:(String)->Unit) {}
  }
  
@@ -845,6 +881,21 @@ index d932874..6159f22 100644
 +
  @Composable internal fun SkillTitle(text:String) {
      Text(text, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
+ }
+@@ -57,10 +76,10 @@ internal interface SkillPages {
+ }
+ 
+ @Composable internal fun SkillField(label: String, value: String) {
+-    HorizontalDivider()
+-    Row(Modifier.fillMaxWidth().padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+-        Text(label, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
+-        Text(value.ifBlank { "—" }, Modifier.weight(1f), textAlign = TextAlign.End,
++    Row(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.horizontalGradient(
++        listOf(Color(0xff142942),Color(0xff0d1d36))), FluoriteCut).padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
++        Text(label, Modifier.weight(1f), color = Color(0xffa7dff3), fontSize = 15.sp)
++        Text(value.ifBlank { "—" }, Modifier.weight(1f), color=Color.White, textAlign = TextAlign.End,
+             fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+     }
  }
 diff --git a/application/presentation/dialogs.json b/application/presentation/dialogs.json
 index 3bf1e4b..cf40881 100644

@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
 
+internal val FluoritePorcelain = Brush.horizontalGradient(listOf(Color(0xfff8fcff),Color(0xffd3edf9),Color(0xffb1d8ee),Color(0xffe6faff)))
 internal val FluoriteCut = CutCornerShape(0.dp,14.dp,0.dp,14.dp)
 
 @Composable

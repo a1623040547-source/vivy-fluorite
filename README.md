@@ -1,4 +1,4 @@
-# 萤石 · Fluorite 1.4.2
+# 萤石 · Fluorite 1.4.3
 独立的 Vivy 外部主题。聊天用深蓝舞台衬托瓷白切面，导航和输入用青色光线标出当前焦点，新会话展示一幅静态肖像。技能空间可预览本地光效，Agent 可按需读取实际配色。无音乐。
 
 ## 第一次导入
@@ -10,4 +10,4 @@
 ## 源与交付
 Python 3 和 Git。以含 e85bdb0 的 Vivy 本地仓库路径作为参数，执行 `python3 tools/package.py 路径 --check` 比对发行文件，去掉 --check 可重建。执行 `python3 tools/test_package.py 路径` 复核。清单决定技能 ID 与版本，打包时生成工程引用。Git 入口约定为 application/skills/fluorite/skill.json 与同一提交的 dist/fluorite.patch.txt。仓库未公开，实际使用文件入口。
 
-工程维护者可以从包含历史的主题 Git 仓库执行 `python3 tools/increment.py Vivy仓库 f71c9ea 输出文件`，生成当前提交相对 1.4.1 的增量。它用于开发者在已安装版本的工程中检查和演进，不应送进只接受初装的 Creator。同一目录已有文件时工具拒绝覆盖。
+工程维护者可以从包含历史的主题 Git 仓库执行 `python3 tools/increment.py Vivy仓库 df26723 输出文件`，生成当前提交相对 1.4.2 的增量。它用于开发者在已安装版本的工程中检查和演进，不应送进只接受初装的 Creator。同一目录已有文件时工具拒绝覆盖。
