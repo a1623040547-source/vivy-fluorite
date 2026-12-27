@@ -15,3 +15,28 @@
 - 仅证明本地 Git 应用行为及交付包、内嵌源码身份。不证明二进制可复现、用户实际入口安装、运行时交互、公开仓发现、设备事务回滚或跨版本更新。
 
 复跑位置为 dev-team/runs/fluorite，加载同目录 env 后执行 python3 qa/verify.py。结果见 qa/check2.log 和 qa/permissions.log。
+
+## 1.3.1 · Creator 文件与 Git 导入复测
+
+同为 1.3.1 的两个提交结果不同。初稿 09574b7 的技能清单为 1.3.1，但补丁仍绑定 1.3.0。两个宿主、两种来源均在 SkillImport.java 第 86 行拒绝，输入源码不变。该补丁 SHA-256 为 ba34141855f023160e1c9aa4ac84b0f0cb4c03c361ec1657a47960a26a46903f，不可交付。
+
+修订 2e13561 从唯一清单生成绑定，补丁 SHA-256 为 c934f562f6a7ef193dc7a09a4c581c27db385feaa646a73e21586dfb59bc8407。逐一比对两个宿主的 seed 与工作区文件后，编译调用各自的 SkillImport.patch 和 SkillRepository.prepare。
+
+| 宿主 | 基准 → 预期项数 | 文件与 Git | 重复导入 |
+|---|---:|---|---|
+| Creator f104a7f | 259 → 266 | 同一 20 项 | 已有 WebP，通用冲突 |
+| host 5974b3f | 262 → 269 | 同一 20 项 | 明确返回 existing |
+
+两个宿主的所有变更均与各自 Git 快照独立应用补丁所得字节相同，含 WebP。其他技能版本绑定和禁用项保留。目标禁用、版本冲突、同段本地编辑、重复导入均拒绝，不改输入。Git 目录截断及清单与发行包不符亦拒绝。重复导入不能替代版本升级。
+
+在 dev-team/runs/fluorite/qa/creator 运行 python3 compare131.py creator 2e13561 或将 creator 改为 host，替换末参为 09574b7 可复现原拒绝。四份记录为 131-{creator,host}-{block,pass}.log。使用外部仓真实提交、树、blob 在本地构造 Fetch 响应，非公网访问。仅测导入预审，未测试 Android 选择器、实际写入、编译安装或 UI，未修改宿主。
+
+## 1.3.2 · 2778209 双入口复测
+
+正式检查对象为本地提交 277820903741c969aea5d966d7abaa156871d349，补丁 SHA-256 为 531e1035c8886538e5abd0edd79a71d4ff55fee4d7c0778e453a9ce1087dda86。Creator f104a7f（259 → 266 项）和 Build 504 宿主 905a9e4（262 → 269 项）均通过。504 APK 的 assets/source.json 与测试 seed 逐字节一致。
+
+- 文件入口与本地 Git 对象驱动的仓库入口得到相同 20 项变更。各自对照宿主提交独立应用补丁，含 WebP 的全部变更字节一致。
+- 其他版本绑定及禁用项保留。重复导入、目标被禁用、版本冲突和同段编辑均拒绝且输入不变。504 能区分已存在的图像，Creator 分支仅报通用冲突。Git 目录截断、清单与补丁漂移均拒绝。
+- 当前 Skills 按显示名、ID 和当前语言描述匹配。核对新版英文描述含 theme，中文描述含主题。未验证跨语言搜索、实机点击或气泡视觉。本轮为离线导入预审，未连接公网、提交草稿、安装或操作设备。
+
+复跑同上目录，执行 python3 compare131.py creator 2778209 和 python3 compare131.py host 2778209。证据为 132-creator.log、132-host.log。
