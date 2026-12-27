@@ -1,5 +1,5 @@
 diff --git a/android/app/AppPages.kt b/android/app/AppPages.kt
-index 2d50114..cb8d751 100644
+index 2d50114..312b35c 100644
 --- a/android/app/AppPages.kt
 +++ b/android/app/AppPages.kt
 @@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
@@ -46,9 +46,15 @@ index 2d50114..cb8d751 100644
              .setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
              .withEndAction { if (departing === top) settle() }.start()
      }
-@@ -138,6 +141,7 @@ internal class AppPages(private val host: Main) {
+@@ -134,10 +137,11 @@ internal class AppPages(private val host: Main) {
+                             action: (@Composable (AppPage) -> Unit)?,
+                             content: @Composable ColumnScope.(AppPage) -> Unit) {
+         val style = DialogStyle.current(host)
+-        val ink = Color(style.ink)
++        val ink = Color(style.surface)
          val back = if (host.resources.configuration.locales[0].language == "zh") "返回" else "Back"
-         MaterialTheme(colorScheme = pageScheme(style.ink,style.surface,style.accent)) {
+-        MaterialTheme(colorScheme = pageScheme(style.ink,style.surface,style.accent)) {
++        MaterialTheme(colorScheme = pageScheme(style.surface,style.ink,0xff8de8ff.toInt())) {
              Surface(Modifier.fillMaxSize().semantics { paneTitle = title }) {
 +                FluoriteStage(Modifier.fillMaxSize())
                  Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -82,6 +88,43 @@ index 2d50114..cb8d751 100644
              surfaceVariant = ink.copy(alpha = .045f), outline = ink.copy(alpha = .26f),
              outlineVariant = ink.copy(alpha = .09f)
          )
+diff --git a/android/app/ScreenSpec.kt b/android/app/ScreenSpec.kt
+index e409784..01a1ac2 100644
+--- a/android/app/ScreenSpec.kt
++++ b/android/app/ScreenSpec.kt
+@@ -37,10 +37,15 @@ internal class ScreenSpec(source: JSONObject) {
+     val title = data.label("title", 24)
+     val welcome = data.label("welcome", 100)
+     val placeholder = data.label("placeholder")
+-    val paper = color("paper")
+-    val ink = color("ink")
+-    val accent = color("accent")
+-    val bubble = color("bubble")
++    // The host stores a light paper palette. On stage, light strikes dark scenery.
++    private val porcelain = color("paper")
++    private val midnight = color("ink")
++    private val pigment = color("accent")
++    private val ice = color("bubble")
++    val paper = midnight
++    val ink = porcelain
++    val accent = ice
++    val bubble = androidx.core.graphics.ColorUtils.blendARGB(midnight, pigment, .38f)
+     val body = size("bodySize", 14..22)
+     val radius = size("radius", 4..32)
+     val gutter = size("gutter", 12..32)
+@@ -139,9 +144,9 @@ internal class ScreenSpec(source: JSONObject) {
+         val keys = setOf("schema","title","welcome","placeholder","paper","ink","accent","bubble",
+             "bodySize","gutter","radius","spacing","header","panels","components") + roots.keys
+         require(data.get("schema") == 1 && data.length() == keys.size) { "Unknown screen field or schema" }
+-        require(Color.luminance(paper) >= .75 && Color.luminance(bubble) >= .6 &&
+-            contrast(paper, ink) >= 4.5 && contrast(paper, accent) >= 4.5 &&
+-            contrast(bubble, ink) >= 4.5) { "Use light surfaces and contrasting ink and accent" }
++        require(Color.luminance(porcelain) >= .75 && Color.luminance(ice) >= .6 &&
++            contrast(porcelain, midnight) >= 4.5 && contrast(porcelain, pigment) >= 4.5 &&
++            contrast(ice, midnight) >= 4.5 && contrast(ink, bubble) >= 4.5) { "Use light surfaces and contrasting ink and accent" }
+         require(header.size == 3 && header.toSet() == setOf("sidebar","title","new")) { "Keep all header controls" }
+         require(home.count { it == "welcome" } <= 1) { "Duplicate welcome" }
+         val ids = components.map { it.id } + panels.map { it.id }
 diff --git a/android/app/SessionMenu.kt b/android/app/SessionMenu.kt
 index 852ddeb..1be0527 100644
 --- a/android/app/SessionMenu.kt
@@ -731,7 +774,7 @@ index d932874..6159f22 100644
      Text(text, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
  }
 diff --git a/application/presentation/dialogs.json b/application/presentation/dialogs.json
-index 3bf1e4b..a8c9ee9 100644
+index 3bf1e4b..cf40881 100644
 --- a/application/presentation/dialogs.json
 +++ b/application/presentation/dialogs.json
 @@ -1,9 +1,9 @@
@@ -741,16 +784,16 @@ index 3bf1e4b..a8c9ee9 100644
 -  "accent": "#191919",
 -  "radius": 24,
 -  "buttonRadius": 24,
-+  "surface": "#080F22",
-+  "ink": "#F0F7FF",
-+  "accent": "#8DE8FF",
++  "surface": "#FAFCFF",
++  "ink": "#080F22",
++  "accent": "#145678",
 +  "radius": 20,
 +  "buttonRadius": 16,
    "titleSize": 20,
    "bodySize": 16
  }
 diff --git a/application/presentation/screen.json b/application/presentation/screen.json
-index 344fa90..b3bac1c 100644
+index 344fa90..f39645c 100644
 --- a/application/presentation/screen.json
 +++ b/application/presentation/screen.json
 @@ -3,13 +3,13 @@
@@ -761,10 +804,10 @@ index 344fa90..b3bac1c 100644
 -  "ink": "#151619",
 -  "accent": "#181A1D",
 -  "bubble": "#F4F5F6",
-+  "paper": "#080F22",
-+  "ink": "#F0F7FF",
-+  "accent": "#8DE8FF",
-+  "bubble": "#193151",
++  "paper": "#FAFCFF",
++  "ink": "#080F22",
++  "accent": "#145678",
++  "bubble": "#8DE8FF",
    "bodySize": 17,
    "gutter": 20,
 -  "radius": 23,
