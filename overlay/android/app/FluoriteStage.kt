@@ -51,3 +51,18 @@ internal fun Modifier.fluoriteBlend() = graphicsLayer { compositingStrategy = Co
     val falloff=Brush.verticalGradient(0f to Color.Transparent, .22f to Color.White, .70f to Color.White,1f to Color.Transparent)
     onDrawWithContent { drawContent(); drawRect(falloff,blendMode=BlendMode.DstIn) }
 }
+
+// The host initializes its light chrome after inflating the launch layout.
+// Set the icon appearance before this surface draws, without delaying the first frame.
+class FluoriteOpening(context: android.content.Context, attrs: android.util.AttributeSet) :
+    android.widget.FrameLayout(context, attrs) {
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        val window = (context as? android.app.Activity)?.window ?: return
+        androidx.core.view.OneShotPreDrawListener.add(this) {
+            val bars = androidx.core.view.WindowCompat.getInsetsController(window, this)
+            bars.isAppearanceLightStatusBars = false
+            bars.isAppearanceLightNavigationBars = false
+        }
+    }
+}

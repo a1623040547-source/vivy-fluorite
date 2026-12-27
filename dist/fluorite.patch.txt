@@ -1,10 +1,10 @@
 diff --git a/.skill/skills.json b/.skill/skills.json
 new file mode 100644
-index 000000000000..058500b1fd6b
+index 000000000000..1405f750adf3
 --- /dev/null
 +++ b/.skill/skills.json
 @@ -0,0 +1 @@
-+{"fluorite":"1.4.4"}
++{"fluorite":"1.4.5"}
 diff --git a/android/app/AppPages.kt b/android/app/AppPages.kt
 index 2d50114dbfa6..312b35c6b241 100644
 --- a/android/app/AppPages.kt
@@ -80,22 +80,22 @@ index 2d50114dbfa6..312b35c6b241 100644
              surfaceVariant = ink.copy(alpha = .045f), outline = ink.copy(alpha = .26f),
              outlineVariant = ink.copy(alpha = .09f)
 diff --git a/android/app/AttachmentCards.kt b/android/app/AttachmentCards.kt
-index d1140e259993..9c11b29714ab 100644
+index d1140e259993..f53ad1d57a4e 100644
 --- a/android/app/AttachmentCards.kt
 +++ b/android/app/AttachmentCards.kt
 @@ -107,5 +107,5 @@ private fun CardContent(card: Attachments.Card, ink: Color, draft: Boolean, zh:
      } else {
          Row(Modifier.width(if (draft) 185.dp else 232.dp).height(56.dp)
 -            .clip(shape).background(if(draft)Color.Transparent else Color(0xfff4f5f6)).then(click)
-+            .clip(shape).background(if(draft)Color.Transparent else ink.copy(alpha=.11f)).then(click)
++            .clip(shape).background(if(draft)Color.Transparent else Color(0xff1b3452)).then(click)
              .padding(start = 10.dp, end = 10.dp),
              verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
 diff --git a/android/app/FluoriteStage.kt b/android/app/FluoriteStage.kt
 new file mode 100644
-index 000000000000..e915af17a739
+index 000000000000..2aa187bbfb2a
 --- /dev/null
 +++ b/android/app/FluoriteStage.kt
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,68 @@
 +package app.vivy.android
 +
 +import androidx.compose.foundation.shape.CutCornerShape
@@ -148,6 +148,21 @@ index 000000000000..e915af17a739
 +internal fun Modifier.fluoriteBlend() = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
 +    val falloff=Brush.verticalGradient(0f to Color.Transparent, .22f to Color.White, .70f to Color.White,1f to Color.Transparent)
 +    onDrawWithContent { drawContent(); drawRect(falloff,blendMode=BlendMode.DstIn) }
++}
++
++// The host initializes its light chrome after inflating the launch layout.
++// Set the icon appearance before this surface draws, without delaying the first frame.
++class FluoriteOpening(context: android.content.Context, attrs: android.util.AttributeSet) :
++    android.widget.FrameLayout(context, attrs) {
++    override fun onAttachedToWindow() {
++        super.onAttachedToWindow()
++        val window = (context as? android.app.Activity)?.window ?: return
++        androidx.core.view.OneShotPreDrawListener.add(this) {
++            val bars = androidx.core.view.WindowCompat.getInsetsController(window, this)
++            bars.isAppearanceLightStatusBars = false
++            bars.isAppearanceLightNavigationBars = false
++        }
++    }
 +}
 diff --git a/android/app/PreviewCard.kt b/android/app/PreviewCard.kt
 index 8a129c769853..a2b5e6acb74f 100644
@@ -1729,21 +1744,6 @@ Zg%L5@000B;97DrE0BSjfr~m)}0014MAg2HT
 literal 0
 HcmV?d00001
 
-diff --git a/android/app/res/drawable/fluorite_dawn.xml b/android/app/res/drawable/fluorite_dawn.xml
-new file mode 100644
-index 000000000000..06dc872fd1d7
---- /dev/null
-+++ b/android/app/res/drawable/fluorite_dawn.xml
-@@ -0,0 +1,9 @@
-+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-+    <item android:drawable="@color/vi_paper" />
-+    <item android:height="116dp" android:gravity="top|fill_horizontal">
-+        <shape><gradient android:angle="270" android:startColor="#EBFAFF" android:centerColor="#95C6E7" android:endColor="#080F22" /></shape>
-+    </item>
-+    <item android:height="116dp" android:gravity="bottom|fill_horizontal">
-+        <shape><gradient android:angle="90" android:startColor="#EBFAFF" android:centerColor="#95C6E7" android:endColor="#080F22" /></shape>
-+    </item>
-+</layer-list>
 diff --git a/android/app/res/drawable/vi_launch.xml b/android/app/res/drawable/vi_launch.xml
 index 15bb83b16751..2c251f15dabc 100644
 --- a/android/app/res/drawable/vi_launch.xml
@@ -1794,16 +1794,17 @@ index 326ab7a6035d..67ead01f8144 100644
 +    <path android:fillColor="#55E4E6" android:pathData="M54,37 L54,52 L49,44 Z"/>
  </vector>
 diff --git a/android/app/res/layout/vi_pending.xml b/android/app/res/layout/vi_pending.xml
-index c633d4aa1fc8..a825bbb23055 100644
+index c633d4aa1fc8..fe5e85e9a8d3 100644
 --- a/android/app/res/layout/vi_pending.xml
 +++ b/android/app/res/layout/vi_pending.xml
 @@ -1,4 +1,4 @@
 -<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/vi_paper">
-+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/fluorite_dawn">
++<app.vivy.android.FluoriteOpening xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/vi_paper">
      <ImageView android:layout_width="288dp" android:layout_height="288dp" android:layout_gravity="center" android:src="@drawable/vi_launch" android:importantForAccessibility="no"/>
 -    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:paddingHorizontal="20dp" android:gravity="center" android:text="@string/vi_line" android:fontFamily="sans-serif" android:textSize="20sp" android:textColor="#252525" android:includeFontPadding="false" android:breakStrategy="balanced"/>
+-</FrameLayout>
 +    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:paddingHorizontal="20dp" android:gravity="center" android:text="@string/vi_line" android:fontFamily="sans-serif" android:letterSpacing="0.04" android:textSize="20sp" android:textColor="@color/vi_ink" android:includeFontPadding="false" android:breakStrategy="balanced"/>
- </FrameLayout>
++</app.vivy.android.FluoriteOpening>
 diff --git a/android/app/res/values/vi_brand.xml b/android/app/res/values/vi_brand.xml
 index 28ba3297357d..387d99ff86b1 100644
 --- a/android/app/res/values/vi_brand.xml
@@ -2304,7 +2305,7 @@ index 000000000000..084cbb2057c3
 +{"description":"Stage light and reading contrast","entries":[{"title":"Voice","text":"Cyan filaments frame quiet midnight reading. Porcelain cuts distinguish your messages, cyan marks the current action."},{"title":"Motion","text":"Settle after a tap. Respect motion scale and never loop behind reading."}]}
 diff --git a/application/skills/fluorite/skill.json b/application/skills/fluorite/skill.json
 new file mode 100644
-index 000000000000..761ace71b6a2
+index 000000000000..a62ce7b1617c
 --- /dev/null
 +++ b/application/skills/fluorite/skill.json
 @@ -0,0 +1,37 @@
@@ -2315,7 +2316,7 @@ index 000000000000..761ace71b6a2
 +  "id": "fluorite",
 +  "name": "Fluorite",
 +  "nameZh": "萤石",
-+  "version": "1.4.4",
++  "version": "1.4.5",
 +  "icon": "icon.svg",
 +  "nativeEntry": "FluoriteModule",
 +  "description": "A visual theme for Vivy. Stage lighting gives way to quiet blue conversations.",

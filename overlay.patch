@@ -89,7 +89,7 @@ index 2d50114..312b35c 100644
              outlineVariant = ink.copy(alpha = .09f)
          )
 diff --git a/android/app/AttachmentCards.kt b/android/app/AttachmentCards.kt
-index d1140e2..9c11b29 100644
+index d1140e2..f53ad1d 100644
 --- a/android/app/AttachmentCards.kt
 +++ b/android/app/AttachmentCards.kt
 @@ -106,7 +106,7 @@ private fun CardContent(card: Attachments.Card, ink: Color, draft: Boolean, zh:
@@ -97,7 +97,7 @@ index d1140e2..9c11b29 100644
      } else {
          Row(Modifier.width(if (draft) 185.dp else 232.dp).height(56.dp)
 -            .clip(shape).background(if(draft)Color.Transparent else Color(0xfff4f5f6)).then(click)
-+            .clip(shape).background(if(draft)Color.Transparent else ink.copy(alpha=.11f)).then(click)
++            .clip(shape).background(if(draft)Color.Transparent else Color(0xff1b3452)).then(click)
              .padding(start = 10.dp, end = 10.dp),
              verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
              Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
