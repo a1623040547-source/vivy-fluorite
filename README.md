@@ -2,12 +2,15 @@
 独立的 Vivy 外部主题。聊天用深蓝舞台衬托瓷白切面，导航和输入用青色光线标出当前焦点，新会话展示一幅静态肖像。技能空间可预览本地光效，Agent 可按需读取实际配色。无音乐。
 
 ## 第一次导入
-打开支持二进制源码导入的 Vivy（本包基准为 Build 510，c1b67dd）。在 Vivy 自身根工程、完全访问、空闲执行会话中，进入技能 → Skill Creator → 从 GitHub 或文件导入 → 选择文件，选取 `dist/fluorite.patch.txt`。核对版本、来源与涉及的 20 项改动。仅在认可该源码与宿主权限后勾选信任并构建，由 Android 确认安装。此次会更新 Vivy 本身。不解压主题文件，不另装一个应用。
+打开默认 Vivy Build 511。在 Vivy 自身根工程、完全访问、空闲执行会话中，进入技能 → Skill Creator → 从 GitHub 或文件导入 → 选择文件，选取 `dist/fluorite.patch.txt`。核对版本、来源与涉及的 26 项改动。仅在认可该源码与宿主权限后勾选信任并构建，由 Android 确认安装。此次会更新 Vivy 本身。不解压主题文件，不另装一个应用。
 
 ## 继续开发
 新版本在安装后按工程发现，源码与清单随工程保留。修改已安装的工程时，在它自己的修订上生成增量。重新导入首次包会冲突，勿强行覆盖。若宿主不同，先对其实际源码重新检查。
 
 ## 源与交付
-Python 3 和 Git。以含 c1b67dd 的 Vivy 本地仓库路径作为参数，执行 `python3 tools/package.py 路径 --check` 比对发行文件，去掉 --check 可重建。执行 `python3 tools/test_package.py 路径` 复核。清单决定技能 ID 与版本，打包时生成工程引用。Git 入口约定为 application/skills/fluorite/skill.json 与同一提交的 dist/fluorite.patch.txt。仓库未公开，实际使用文件入口。
+Python 3 和 Git。以含 c1b67dd 和 bea54c1 的 Vivy 本地仓库路径作为参数，执行 `python3 tools/package.py 路径 --check` 比对发行文件，去掉 --check 可重建。执行 `python3 tools/test_package.py 路径` 复核。清单决定技能 ID 与版本，打包时生成工程引用。Git 入口约定为 application/skills/fluorite/skill.json 与同一提交的 dist/fluorite.patch.txt。仓库未公开，实际使用文件入口。
 
-工程维护者可以从包含历史的主题 Git 仓库执行 `python3 tools/increment.py Vivy仓库 0dfc7a5 输出文件`，生成当前提交相对旧版 的增量。它用于开发者在同一宿主基线的已安装工程中检查和演进，不应送进只接受初装的 Creator。旧主题依赖不同宿主时不要跨版本强套。输出路径已有文件时工具拒绝覆盖。
+工程维护者可以从包含历史的主题 Git 仓库执行 `python3 tools/increment.py Vivy仓库 0dfc7a5 输出文件`，生成当前提交相对 1.4.4 的增量。它用于开发者在同一宿主基线的已安装工程中检查和演进，不应送进只接受初装的 Creator。旧主题依赖不同宿主时不要跨版本强套。输出路径已有文件时工具拒绝覆盖。
+
+## 适用范围
+本次为隔离环境验证的试制版。Creator 已到系统来源授权页。拒绝后宿主仍可能显示构建进行中，勿凭此判断是否安装。实测画面来自同一文件在默认 511 手机端导入并导出的包，最终由模拟器辅助覆盖。保留当前工程的独立备份，源码撤回验证不等于已安装应用可直接降级。

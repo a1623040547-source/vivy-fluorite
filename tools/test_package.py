@@ -6,6 +6,18 @@ repo=Path(sys.argv.pop(1)).resolve()
 class Payload(unittest.TestCase):
  def test_baseline(self):
     self.assertEqual(package.build(repo),(package.root/'dist/fluorite.patch.txt').read_bytes())
+ def test_published_511(self):
+    with tempfile.TemporaryDirectory() as tmp:
+        t=Path(tmp)
+        git=package.git
+        git(t,'init','-q')
+        git(t,'fetch','-q','--no-tags','--depth=1',str(repo),'bea54c127ae0d0b6c5b73bd9e3ac63c01557827a')
+        git(t,'checkout','--quiet','--detach','FETCH_HEAD')
+        artifact=(package.root/'dist/fluorite.patch.txt').read_bytes()
+        git(t,'apply','--index','-',content=artifact)
+        self.assertTrue((t/'application/skills/fluorite/skill.json').is_file())
+        git(t,'apply','--index','--reverse','-',content=artifact)
+        self.assertEqual(git(t,'status','--porcelain'),b'')
  def test_version_is_derived(self):
     import json
     import re

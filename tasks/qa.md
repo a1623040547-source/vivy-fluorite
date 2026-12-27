@@ -40,3 +40,25 @@
 - 当前 Skills 按显示名、ID 和当前语言描述匹配。核对新版英文描述含 theme，中文描述含主题。未验证跨语言搜索、实机点击或气泡视觉。本轮为离线导入预审，未连接公网、提交草稿、安装或操作设备。
 
 复跑同上目录，执行 python3 compare131.py creator 2778209 和 python3 compare131.py host 2778209。证据为 132-creator.log、132-host.log。
+
+## 1.4.5 双基线与增量
+
+独立核对基于 e2d5617，验证材料留在本地 runs/fluorite/qa/145。510 和 511 默认宿主各自提取的 266 项均对应 c1b67dd 与 bea54c1。每个基准的文件及离线 Git 均接受同一份 148822 字节补丁，变更 26 项，重复导入拒绝。分别撤回还原全部 266 项。曾经安装过 1.4.4 的基准（默认 510 的派生 511）只需 4495 字节差量，涉及 6 项，结果与全量一致。冲突保护和反向源恢复通过。未在公开 Git 仓库推送或线上调用。
+
+# 发布宿主 511 → Fluorite 1.4.5 独立核查
+
+仅复核既有文件、日志和 13 张截图。未操作设备、修改工程或重新签名。
+
+## 产物
+- 默认 Vivy-1.0.0-511.apk（bea54c1，基线见 511.log）136550798 B，SHA-256 020b33d95adf1afed5a77e6256102b182e2dc3e8b37f11aa777e327090286c55。
+- from511.apk（导出名 Vivy-512.apk）140110936 B，SHA-256 2a9290880a89b615500cf7c7ba98e71a215a55899b0d6fac69c002221e3d064a，与 save511.log 大小和摘要一致。
+- aapt / apksigner 复核均为 app.vivy.android.dev 1.0.0，511 → 512，证书 SHA-256 b3e4551bee3a815fee6ccde8167b6058df6d8c27d78d7604ea32de6cede1ee9c，签名验证通过，声明权限一致。
+- 以默认包 assets/source.json 266 项还原至临时目录，应用外部工程 e2d5617 的 dist/fluorite.patch.txt（SHA-256 55c7c4a3fcb971dc700f44323024201a2909acba07ffb98fb68398bb614ae560）。26 项变化，结果 273 项与 512 内嵌源码逐项相同，包含 WebP 及 fluorite 1.4.5 注册。反向应用恢复 266 项。该比对证明内嵌源码对应，未验证可复现二进制构建。
+
+## 入口和热更新边界
+- views 下 creator / import / review / terms / cancel / reviewAgain / trust（后缀 511.png）显示文件入口、补丁摘要、宿主改动提示、取消回到导入，再选同版。两次条款截图均未勾选，未截到实际勾选瞬间。
+- build 显示 Kotlin 和 Compose 编译，public 为系统安装来源设置，开关关闭。return 显示安装停止、草稿已存，workspace 当前为 Vivy source，ret 仍显示 Building update 1m27s。不能据此认定 Creator 已完成安装或状态正确收尾。
+- exportFrom 为独立附件会话，明确仅导出 140.1 MB。save511.log 显示辅助 Streamed Install 成功。未验证普通系统确认安装、实际运行效果、数据保留或真机体验。主题改动需要重编译和安装，源码撤回同理，不能宣称运行中热切换。
+
+## 宿主异常另列
+crash511.txt 于 12-27 23:31:58.819 记录 PID 2035 主线程 Compose LazyList 重复键 2/message/0。栈 R8 map ID ac39c30d53d48a80c42cf331fc918f2f11079f6dcc304c392e093bf411e4b8ab 命中默认 511 classes.dex，在导出 512 各 DEX 未命中。故此次崩溃属于默认宿主运行阶段，不能据此认定为已安装主题导致。两包 ConversationUI.kt 均用 "$seq/message/$index"，重复数据来源未知，512 未证明已修复。建议宿主单独复测取消安装后返回会话及消息恢复。
