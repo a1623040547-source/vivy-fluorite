@@ -5,14 +5,15 @@
   "id": "fluorite",
   "name": "Fluorite",
   "nameZh": "萤石",
-  "version": "1.4.5",
+  "version": "1.5.0",
   "icon": "icon.svg",
   "nativeEntry": "FluoriteModule",
   "description": "A visual theme for Vivy. Stage lighting gives way to quiet blue conversations.",
   "descriptionZh": "《Vivy》界面主题。让舞台光在开场亮起，把深蓝留给对话。",
-  "agentGuide": "Read palette for this installed edition’s dialog colors and foreground-to-paper contrast ratios. Check the design resource for legibility and motion. Keep the current project’s interaction contracts. The edition is delivered as source.",
+  "agentGuide": "For theme changes, ports or withdrawal inspect edition and actual project changes, then consult adaptation and the project rules. Rework source against the current host and other skills. Preserve their behaviour. Check the staged diff, render, test and use the host build tools for requested deployment. Palette describes dialogs only.",
   "resources": {
-    "design": "resources/design.json"
+    "design": "resources/design.json",
+    "adaptation": "resources/adaptation.json"
   },
   "ui": {
     "home": "stage",
@@ -21,7 +22,8 @@
     ]
   },
   "actions": [
-    "palette"
+    "palette",
+    "edition"
   ],
   "actionSpecs": {
     "palette": {
@@ -31,7 +33,15 @@
       "outputs": {
         "data": "data"
       }
+    },
+    "edition": {
+      "description": "Compare installed Fluorite version and build with the current workspace manifest and module visibility. Matching versions do not establish identical sources.",
+      "effect": "read",
+      "fields": [],
+      "outputs": {
+        "data": "data"
+      }
     }
   },
-  "agentGuideZh": "用 palette 读取当前安装版本的对话框配色、正文和操作相对底色的对比度。查阅 design 资源了解可读性与动效。保留当前工程的交互约定。主题随源码交付。"
+  "agentGuideZh": "适配、更新或撤回主题时，用 edition 核对安装与工程范围，读取 adaptation 及工程规范。根据当前实现、修改和其他技能重新设计差异，保留行为。检查差异、渲染与交互后按目标调用宿主构建。palette 只描述对话框。"
 }

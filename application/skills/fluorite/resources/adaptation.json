@@ -1,0 +1,25 @@
+{
+  "description": "Evolve a theme within the current project",
+  "entries": [
+    {
+      "title": "Identify the target",
+      "text": "Use edition to distinguish the installed module from visible workspace source. A child directory, other app or inaccessible manifest says nothing about removal. Inspect the correct Vivy checkout, its own instructions, active edits, bindings and actual versions before writing."
+    },
+    {
+      "title": "Adapt in place",
+      "text": "A release patch is an example diff. Work from current components and their callers. Compare the last reviewed baseline, intended effect and current code. For overlapping changes trace state, gestures, accessibility and resource use. Merge the behaviour into the component that owns it now. Rework only the relevant sites. New host revisions need no new upstream release when local changes suffice."
+    },
+    {
+      "title": "Coexistence",
+      "text": "Inspect .skill/skills.json, other modules and shared resource names. Preserve unrelated bindings, active work, existing interactions and customizations. Competing global styles need a concrete choice or a combined design. A clean textual merge is not evidence of visual compatibility."
+    },
+    {
+      "title": "Withdrawal",
+      "text": "Compare the exact change originally applied to current files. Reverse only unmodified owned changes. For later edits reconstruct their intent on the default host. Remove the Fluorite binding and implementation only after checking remaining callers. Do not replace the complete host with a stock release or remove shared files."
+    },
+    {
+      "title": "Evidence",
+      "text": "Read design. Check startup and restore, message focus, narrow navigation and skill surfaces with and without the portrait. Exercise touched behaviours, cancellation and re-entry. Check build diagnostics, actual installed version and retained work after an update. Distinguish preview, built and installed."
+    }
+  ]
+}

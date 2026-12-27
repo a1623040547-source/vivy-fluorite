@@ -1,21 +1,38 @@
-# 萤石 · Fluorite 1.4.5
-独立的 Vivy 外部主题。聊天用深蓝舞台衬托瓷白切面，导航和输入用青色光线标出当前焦点，新会话展示一幅静态肖像。技能空间可预览本地光效，Agent 可按需读取实际配色。无音乐。
+# 萤石 · Fluorite
 
-## 第一次导入
-打开默认 Vivy Build 511。在 Vivy 自身根工程、完全访问、空闲执行会话中，进入技能 → Skill Creator → 从 GitHub 或文件导入 → 选择文件，选取 `dist/fluorite.patch.txt`。核对版本、来源与涉及的 26 项改动。仅在认可该源码与宿主权限后勾选信任并构建，由 Android 确认安装。此次会更新 Vivy 本身。不解压主题文件，不另装一个应用。
+Vivy 的独立外部主题。静态肖像只在空会话出现，深蓝舞台、瓷白切面和青色光线继续用于消息、导航和操作反馈。无音乐。主题通过项目源码生效，保留自己的原生页面、资源、工具和设计方法。
 
-## 继续开发
-新版本在安装后按工程发现，源码与清单随工程保留。修改已安装的工程时，在它自己的修订上生成增量。重新导入首次包会冲突，勿强行覆盖。若宿主不同，先对其实际源码重新检查。
+<img width="210" src="design/examples/home.jpg" alt="空会话"> <img width="210" src="design/examples/stage.jpg" alt="萤石应用空间"> <img width="210" src="design/examples/glow.jpg" alt="对话预览">
 
-## 源与交付
-Python 3 和 Git。以含 c1b67dd 和 bea54c1 的 Vivy 本地仓库路径作为参数，执行 `python3 tools/package.py 路径 --check` 比对发行文件，去掉 --check 可重建。执行 `python3 tools/test_package.py 路径` 复核。清单决定技能 ID 与版本，打包时生成工程引用。Git 入口约定为 application/skills/fluorite/skill.json 与同一提交的 dist/fluorite.patch.txt。仓库未公开，实际使用文件入口。
+## 在手机上使用
 
-工程维护者可以从包含历史的主题 Git 仓库执行 `python3 tools/increment.py Vivy仓库 0dfc7a5 输出文件`，生成当前提交相对 1.4.4 的增量。它用于开发者在同一宿主基线的已安装工程中检查和演进，不应送进只接受初装的 Creator。旧主题依赖不同宿主时不要跨版本强套。输出路径已有文件时工具拒绝覆盖。
+1. **第一次安装**　打开 Vivy 根工程，选择完全访问的空闲执行会话。进入技能 → Skill Creator → 导入 → 选择文件，选择 `dist/fluorite.patch.txt`。核对来源和宿主差异，信任后才编译。更新当前 Vivy 需要 Android 确认。此仓库私有，公开 GitHub 搜索无权读取它。
+2. **继续改造**　打开萤石查看已安装版本和光效演示。页面提供复制需求的操作，复制本身不会改动应用。也可以在工程会话直接提出想改的地方，让 Agent 依据实际代码开发、验证和更新，不必等待本仓发布。
+3. **撤回**　保留原始工程和实际应用的差异。在会话说明要恢复默认外观并保留其他改动。若没有后续重叠修改，可附上原差异要求核对后反向应用，重新编译成更高版本并确认安装。若其它能力也修改了这些文件，需要逐处合并。没有运行时主题开关、自动跟随宿主或一键撤回。
 
-## 适用范围
-已在隔离 API 37 模拟器的默认 511 上测试。Android 确认更新后，应用重新打开并保留导入会话。取消安装时版本不变，宿主可能仍显示构建计时。返回后若原会话已有草稿，可从新的空闲会话重选同一份文件。不要同时启动多个安装。
+取消系统安装不会改变已安装版本。默认 511 上已观察到取消后构建计时残留，已有草稿会阻止同会话再次导入。先保留草稿，需要重试可用新的空闲会话。此结论不外推到新版宿主。
 
-## 撤回与更新
-主题会编入当前 Vivy。切换主题、自动跟随主项目更新和一键撤回均未实现。安装前请保存可信的原始工程与导入文件。对没有其它重叠编辑的工程，可以在 Vivy 新会话中附上原文件，要求按原补丁撤回主题、复核改动并重新编译安装。实际演练使用受控模型接口，不能保证任意模型都会正确执行。若工程已经变化，先核对所有冲突并保留个人工作。不要通过卸载、清数据或强行降级撤回。
+## 开发与复核
 
-工程复核可执行 `python3 tools/check_embedded.py 宿主.apk 主题版.apk --restored 撤回版.apk`，逐项比较内嵌源码。安装时仍需单独核对签名、系统版本及数据保留。详细边界见 tasks/architecture.md 和 tasks/verification.md。
+视觉设计在 [design](design/README.md)，实现分工与工程适配见 [AGENTS.md](AGENTS.md)。[导入与并存](tasks/architecture.md) 说明冲突和权限边界，[设备记录](tasks/verification.md) 区分真实安装、受控工具与尚未验证的范围。
+
+需要 Python 3.9+、Git 和本地 Vivy 源仓库。不要把 APK、密钥或使用者的工程加入本仓。
+
+```sh
+python3 tools/package.py ../vivy --check
+python3 tools/test_package.py ../vivy
+python3 tools/test_adapt.py base.apk
+python3 tools/check_embedded.py base.apk themed.apk --restored restored.apk
+```
+
+`package.py` 从 c1b67dd 重建，去掉 --check 才写发行文件。保留 bea54c1 用于默认 511 的回归。对同一原始宿主的已知主题修订，`tools/increment.py ../vivy 上次主题提交 输出文件` 可生成差量。
+
+针对不同工程，以下命令只产生供开发者审阅的 Git 差异，**不要将其作为 Creator 首装包**。base 是创作时的未修改宿主，current 是目标已安装应用。只有 current 已包含旧版时才传 --previous，传入当初实际采用的主题差异，且须能在 base 上复原。对有个人适配的旧版，应以对应的原始工程和本次重做的源为准。
+
+```sh
+python3 tools/adapt.py base.apk current.apk review.patch
+python3 tools/adapt.py base.apk current.apk upgrade.patch --previous installed.patch
+python3 tools/adapt.py base.apk current.apk removal.patch --previous installed.patch --remove
+```
+
+工具对文件做三方比较，分别处理项目绑定、文本合并和二进制冲突。冲突时报告路径，不写出部分差异。它看不到尚未打包的工作副本，必须在实际工程复查差异、编译和测试。视觉与交互冲突仍需按当前任务判断。

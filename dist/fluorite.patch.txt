@@ -1,10 +1,10 @@
 diff --git a/.skill/skills.json b/.skill/skills.json
 new file mode 100644
-index 000000000000..1405f750adf3
+index 000000000000..3ecbf678f8c5
 --- /dev/null
 +++ b/.skill/skills.json
 @@ -0,0 +1 @@
-+{"fluorite":"1.4.5"}
++{"fluorite":"1.5.0"}
 diff --git a/android/app/AppPages.kt b/android/app/AppPages.kt
 index 2d50114dbfa6..312b35c6b241 100644
 --- a/android/app/AppPages.kt
@@ -2205,10 +2205,10 @@ index 000000000000..5643447882f2
 +</svg>
 diff --git a/application/skills/fluorite/native/FluoriteModule.kt b/application/skills/fluorite/native/FluoriteModule.kt
 new file mode 100644
-index 000000000000..e4db4f040792
+index 000000000000..c486057909d5
 --- /dev/null
 +++ b/application/skills/fluorite/native/FluoriteModule.kt
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,181 @@
 +package app.vivy.android
 +
 +import androidx.compose.animation.core.animateFloatAsState
@@ -2227,12 +2227,16 @@ index 000000000000..e4db4f040792
 +import androidx.compose.ui.text.font.FontWeight
 +import androidx.compose.ui.unit.dp
 +import androidx.compose.ui.unit.sp
++import androidx.compose.ui.platform.ClipEntry
++import androidx.compose.ui.platform.LocalClipboard
++import android.content.ClipData
++import kotlinx.coroutines.launch
 +import java.util.Locale
 +import org.json.JSONObject
 +
 +internal class FluoriteModule : SkillModule, SkillPages {
 +    override val id = "fluorite"
-+    override val actions = setOf("palette")
++    override val actions = setOf("palette", "edition")
 +    override val drawsSurface = true
 +    override val routes = setOf("stage")
 +
@@ -2242,7 +2246,49 @@ index 000000000000..e4db4f040792
 +        return maxOf(a,b) / minOf(a,b)
 +    }
 +
++    private fun installedVersion(host: Main) =
++        host.skills.library.installed().firstOrNull { it.id == id }?.version
++
++    private fun edition(guide: SkillGuide) {
++        val host = guide.host
++        val version = installedVersion(host) ?: return guide.fail("unavailable")
++        val data = JSONObject().put("installedVersion", version)
++            .put("installedBuild", host.skills.installedBuild)
++            .put("delivery", "source_update").put("runtimeSwitch", false)
++            .put("fullAccess", host.skills.fullAccess)
++        host.workspace.execute {
++            val target = host.skills.target()
++            val state = runCatching {
++                check(!target.optBoolean("unavailable"))
++                val path = WorkspacePath.resolve(target.getString("path"))
++                data.put("hostWorkspace", path.host())
++                val root = "application/skills/$id/"
++                if (!path.host() || !root.startsWith(path.root)) return@runCatching "outside_scope"
++                val prefix = root.removePrefix(path.root)
++                val draft = host.skills.workspace.workingSource()
++                data.put("moduleVisible", draft.has(prefix + "native/FluoriteModule.kt"))
++                val manifest = (draft.opt(prefix + "skill.json") as? String)
++                    ?: return@runCatching "manifest_missing"
++                val sourceVersion = runCatching {
++                    val entry = JSONObject(manifest)
++                    require(entry.getString("id") == id)
++                    entry.getString("version").takeIf { it.isNotBlank() }
++                }.getOrNull() ?: return@runCatching "invalid_manifest"
++                data.put("sourceVersion", sourceVersion)
++                "visible"
++            }.getOrDefault("unavailable")
++            val now = host.skills.target()
++            val same = listOf("id","path","revision").all { target.optString(it) == now.optString(it) }
++            host.runOnUiThread {
++                if (!guide.current()) return@runOnUiThread
++                if (!same) guide.fail("workspace_changed")
++                else guide.finish(JSONObject().put("ok", true).put("data", data.put("sourceState", state)))
++            }
++        }
++    }
++
 +    override fun execute(guide: SkillGuide, request: JSONObject) {
++        if (request.optString("action") == "edition") return edition(guide)
 +        if (request.optString("action") != "palette") return guide.fail("unavailable")
 +        val style = DialogStyle.current(guide.host)
 +        fun hex(value: Int) = String.format(Locale.ROOT, "#%06X", value and 0xffffff)
@@ -2254,6 +2300,7 @@ index 000000000000..e4db4f040792
 +        guide.finish(JSONObject().put("ok", true).put("data", data))
 +    }
 +
++    @OptIn(ExperimentalLayoutApi::class)
 +    @Composable
 +    override fun Page(host: Main, route: String, zh: Boolean, open: (String) -> Unit) {
 +        fun t(en: String, cn: String) = if (zh) cn else en
@@ -2264,6 +2311,11 @@ index 000000000000..e4db4f040792
 +        Box(Modifier.fillMaxWidth().heightIn(min=372.dp).clip(FluoriteCut).background(Color(0xff080f22))) {
 +            FluoriteStage(Modifier.matchParentSize(),phase)
 +            Column(Modifier.fillMaxWidth().padding(18.dp)) {
++                installedVersion(host)?.let { version ->
++                    Text(t("Installed · Fluorite $version", "已安装 · 萤石 $version"),
++                        color=frost, fontSize=14.sp, lineHeight=20.sp)
++                    Spacer(Modifier.height(8.dp))
++                }
 +                Text("Sing my pleasure", color=Color.White, fontSize=27.sp, lineHeight=33.sp,
 +                    fontWeight=FontWeight.SemiBold, letterSpacing=(-.6).sp)
 +                Spacer(Modifier.height(12.dp))
@@ -2294,7 +2346,80 @@ index 000000000000..e4db4f040792
 +                }
 +            }
 +        }
++        val clipboard = LocalClipboard.current
++        val scope = rememberCoroutineScope()
++        var notice by remember { mutableStateOf("") }
++        Column(Modifier.fillMaxWidth().padding(horizontal=4.dp)) {
++            Text(t("Theme changes take effect after a Vivy update.", "主题随 Vivy 更新生效。"),
++                color=Color.White, fontSize=17.sp, fontWeight=FontWeight.SemiBold)
++            Text(t("Copy a request, then paste it in a Vivy project chat.",
++                "复制需求，在 Vivy 工程会话中粘贴并发送。"),
++                color=Color(0xffbbd5ef), fontSize=14.sp, lineHeight=21.sp)
++            val intents = listOf(
++                t("Apply changes", "应用改动") to t(
++                    "Check the pending Fluorite changes in Vivy, verify them and prepare an update if needed.",
++                    "检查 Vivy 中未生效的萤石主题改动，验证后按需更新。"),
++                t("Customize", "继续改造") to t(
++                    "I want to customize the Fluorite theme in Vivy. Here’s what I want to change: ",
++                    "我想继续改造 Vivy 的萤石主题，具体希望调整："),
++                t("Restore default", "恢复默认") to t(
++                    "Check how to remove Fluorite from Vivy and restore the default appearance. Preserve my other changes and verify before updating.",
++                    "核对萤石主题的改动，恢复 Vivy 默认外观，保留其他修改，验证后再更新。")
++            )
++            androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(),
++                horizontalArrangement=Arrangement.spacedBy(14.dp)) {
++                intents.forEach { (title, prompt) ->
++                    Row(Modifier.clickable(role=Role.Button,
++                        onClickLabel=t("Copy request", "复制需求")) {
++                        scope.launch {
++                            try {
++                                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(title,prompt)))
++                                notice=t("Copied · $title", "已复制 · $title")
++                            } catch (cancel: kotlinx.coroutines.CancellationException) {
++                                throw cancel
++                            } catch (_: Exception) {
++                                notice=t("Couldn’t copy the request", "复制失败")
++                            }
++                        }
++                    }.heightIn(min=48.dp), verticalAlignment=Alignment.CenterVertically) {
++                        Text(title, color=frost, fontSize=15.sp, fontWeight=FontWeight.Medium)
++                    }
++                }
++            }
++            if (notice.isNotEmpty()) Text(notice, color=Color(0xffbbd5ef), fontSize=14.sp)
++        }
 +    }
++}
+diff --git a/application/skills/fluorite/resources/adaptation.json b/application/skills/fluorite/resources/adaptation.json
+new file mode 100644
+index 000000000000..76fb8a4d3de6
+--- /dev/null
++++ b/application/skills/fluorite/resources/adaptation.json
+@@ -0,0 +1,25 @@
++{
++  "description": "Evolve a theme within the current project",
++  "entries": [
++    {
++      "title": "Identify the target",
++      "text": "Use edition to distinguish the installed module from visible workspace source. A child directory, other app or inaccessible manifest says nothing about removal. Inspect the correct Vivy checkout, its own instructions, active edits, bindings and actual versions before writing."
++    },
++    {
++      "title": "Adapt in place",
++      "text": "A release patch is an example diff. Work from current components and their callers. Compare the last reviewed baseline, intended effect and current code. For overlapping changes trace state, gestures, accessibility and resource use. Merge the behaviour into the component that owns it now. Rework only the relevant sites. New host revisions need no new upstream release when local changes suffice."
++    },
++    {
++      "title": "Coexistence",
++      "text": "Inspect .skill/skills.json, other modules and shared resource names. Preserve unrelated bindings, active work, existing interactions and customizations. Competing global styles need a concrete choice or a combined design. A clean textual merge is not evidence of visual compatibility."
++    },
++    {
++      "title": "Withdrawal",
++      "text": "Compare the exact change originally applied to current files. Reverse only unmodified owned changes. For later edits reconstruct their intent on the default host. Remove the Fluorite binding and implementation only after checking remaining callers. Do not replace the complete host with a stock release or remove shared files."
++    },
++    {
++      "title": "Evidence",
++      "text": "Read design. Check startup and restore, message focus, narrow navigation and skill surfaces with and without the portrait. Exercise touched behaviours, cancellation and re-entry. Check build diagnostics, actual installed version and retained work after an update. Distinguish preview, built and installed."
++    }
++  ]
 +}
 diff --git a/application/skills/fluorite/resources/design.json b/application/skills/fluorite/resources/design.json
 new file mode 100644
@@ -2305,10 +2430,10 @@ index 000000000000..084cbb2057c3
 +{"description":"Stage light and reading contrast","entries":[{"title":"Voice","text":"Cyan filaments frame quiet midnight reading. Porcelain cuts distinguish your messages, cyan marks the current action."},{"title":"Motion","text":"Settle after a tap. Respect motion scale and never loop behind reading."}]}
 diff --git a/application/skills/fluorite/skill.json b/application/skills/fluorite/skill.json
 new file mode 100644
-index 000000000000..a62ce7b1617c
+index 000000000000..41cec299c569
 --- /dev/null
 +++ b/application/skills/fluorite/skill.json
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,47 @@
 +{
 +  "schema": 2,
 +  "hostApi": 1,
@@ -2316,14 +2441,15 @@ index 000000000000..a62ce7b1617c
 +  "id": "fluorite",
 +  "name": "Fluorite",
 +  "nameZh": "萤石",
-+  "version": "1.4.5",
++  "version": "1.5.0",
 +  "icon": "icon.svg",
 +  "nativeEntry": "FluoriteModule",
 +  "description": "A visual theme for Vivy. Stage lighting gives way to quiet blue conversations.",
 +  "descriptionZh": "《Vivy》界面主题。让舞台光在开场亮起，把深蓝留给对话。",
-+  "agentGuide": "Read palette for this installed edition’s dialog colors and foreground-to-paper contrast ratios. Check the design resource for legibility and motion. Keep the current project’s interaction contracts. The edition is delivered as source.",
++  "agentGuide": "For theme changes, ports or withdrawal inspect edition and actual project changes, then consult adaptation and the project rules. Rework source against the current host and other skills. Preserve their behaviour. Check the staged diff, render, test and use the host build tools for requested deployment. Palette describes dialogs only.",
 +  "resources": {
-+    "design": "resources/design.json"
++    "design": "resources/design.json",
++    "adaptation": "resources/adaptation.json"
 +  },
 +  "ui": {
 +    "home": "stage",
@@ -2332,7 +2458,8 @@ index 000000000000..a62ce7b1617c
 +    ]
 +  },
 +  "actions": [
-+    "palette"
++    "palette",
++    "edition"
 +  ],
 +  "actionSpecs": {
 +    "palette": {
@@ -2342,7 +2469,15 @@ index 000000000000..a62ce7b1617c
 +      "outputs": {
 +        "data": "data"
 +      }
++    },
++    "edition": {
++      "description": "Compare installed Fluorite version and build with the current workspace manifest and module visibility. Matching versions do not establish identical sources.",
++      "effect": "read",
++      "fields": [],
++      "outputs": {
++        "data": "data"
++      }
 +    }
 +  },
-+  "agentGuideZh": "用 palette 读取当前安装版本的对话框配色、正文和操作相对底色的对比度。查阅 design 资源了解可读性与动效。保留当前工程的交互约定。主题随源码交付。"
++  "agentGuideZh": "适配、更新或撤回主题时，用 edition 核对安装与工程范围，读取 adaptation 及工程规范。根据当前实现、修改和其他技能重新设计差异，保留行为。检查差异、渲染与交互后按目标调用宿主构建。palette 只描述对话框。"
 +}
