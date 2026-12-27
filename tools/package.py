@@ -1,6 +1,6 @@
 """Produce one source transaction. Run against a local read-only upstream Git repo."""
 from pathlib import Path
-import argparse,hashlib,shutil,subprocess,tempfile
+import json,argparse,hashlib,shutil,subprocess,tempfile
 root=Path(__file__).resolve().parents[1]
 base="e053dda99c989de854a9d2d964e465689d5715a9"
 def git(p,*args,content=None):
@@ -24,6 +24,11 @@ def build(repo):
                     raise ValueError(str(f))
                 target.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copyfile(f,target)
+        meta=json.loads((t/'application/skills/fluorite/skill.json').read_text())
+        if meta['id']!='fluorite':raise ValueError('unexpected skill')
+        (t/'.skill').mkdir(exist_ok=True)
+        with (t/'.skill/skills.json').open('x') as bindings:
+            bindings.write(json.dumps({meta['id']:meta['version']},separators=(',',':'))+'\n')
         still='android/app/res/drawable-nodpi/fluorite.webp'
         image=(root/'overlay'/still).read_bytes()
         if len(image)>71994 or hashlib.sha256(image).hexdigest()!=(root/'design/portrait.sha256').read_text().strip():
