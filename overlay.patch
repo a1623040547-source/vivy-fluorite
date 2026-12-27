@@ -88,6 +88,41 @@ index 2d50114..312b35c 100644
              surfaceVariant = ink.copy(alpha = .045f), outline = ink.copy(alpha = .26f),
              outlineVariant = ink.copy(alpha = .09f)
          )
+diff --git a/android/app/AttachmentCards.kt b/android/app/AttachmentCards.kt
+index d1140e2..9c11b29 100644
+--- a/android/app/AttachmentCards.kt
++++ b/android/app/AttachmentCards.kt
+@@ -106,7 +106,7 @@ private fun CardContent(card: Attachments.Card, ink: Color, draft: Boolean, zh:
+             contentScale = ContentScale.Crop)
+     } else {
+         Row(Modifier.width(if (draft) 185.dp else 232.dp).height(56.dp)
+-            .clip(shape).background(if(draft)Color.Transparent else Color(0xfff4f5f6)).then(click)
++            .clip(shape).background(if(draft)Color.Transparent else ink.copy(alpha=.11f)).then(click)
+             .padding(start = 10.dp, end = 10.dp),
+             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+diff --git a/android/app/PreviewCard.kt b/android/app/PreviewCard.kt
+index 8a129c7..a2b5e6a 100644
+--- a/android/app/PreviewCard.kt
++++ b/android/app/PreviewCard.kt
+@@ -83,7 +83,7 @@ internal fun PreviewCard(screen: ChatScreen, card: JSONObject, zh: Boolean) {
+                     color = ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                 Text(stateLabel(state, zh), fontSize = 13.sp, lineHeight = 19.sp,
+                     color = when (state) {
+-                        "Conflict", "Failed" -> Color(0xffaf312c)
++                        "Conflict", "Failed" -> Color(0xffff9daf)
+                         else -> ink.copy(alpha = .64f)
+                     })
+             }
+@@ -109,7 +109,7 @@ internal fun PreviewCard(screen: ChatScreen, card: JSONObject, zh: Boolean) {
+                         Text(label, Modifier
+                             .padding(horizontal = 14.dp, vertical = 9.dp),
+                             fontSize = 14.sp, fontWeight = FontWeight.Medium, lineHeight = 19.sp,
+-                            color = if(!interactive)Color(0xff666b72) else if(primary)Color.White else ink)
++                            color = if(!interactive)Color(0xff666b72) else if(primary)Color(screen.spec.paper) else ink)
+                     }
+                 }
+                 if (open) action(label, "open", true)
 diff --git a/android/app/ScreenSpec.kt b/android/app/ScreenSpec.kt
 index e409784..01a1ac2 100644
 --- a/android/app/ScreenSpec.kt
@@ -484,11 +519,49 @@ index f61d72f..479f49f 100644
          .background(MaterialTheme.colorScheme.onSurface.copy(alpha=.05f))
          .clickable(enabled=exists==true,role=Role.Button) { host.sessions.follow(id) }
          .padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
+diff --git a/android/features/ActivityTimeline.kt b/android/features/ActivityTimeline.kt
+index df589eb..4c93f2c 100644
+--- a/android/features/ActivityTimeline.kt
++++ b/android/features/ActivityTimeline.kt
+@@ -263,10 +263,10 @@ internal fun ActivityTimeline(
+                 if (running && !waiting) {
+                     // The elapsed clock and tool events already convey liveness. Do not
+                     // invalidate the entire chat window every vsync while the model waits.
+-                    Box(Modifier.size(8.dp).background(ink, CircleShape))
++                    Box(Modifier.size(9.dp).rotate(45f).background(Color(s.spec.accent)))
+                     Spacer(Modifier.width(8.dp))
+                 }
+-                Text(title, Modifier.weight(1f, fill = false), color = if (running) ink else muted,
++                Text(title, Modifier.weight(1f, fill = false), color = Color(s.spec.accent),
+                     fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                 if (!waiting && elapsed > 0 && (!running || elapsed >= 1000)) {
+                     Text("  ·  " + elapsed.activityTime(zh), color = muted, fontSize = 13.sp, maxLines = 1)
 diff --git a/android/features/ConversationUI.kt b/android/features/ConversationUI.kt
-index 55f0713..b429485 100644
+index 55f0713..f5fc664 100644
 --- a/android/features/ConversationUI.kt
 +++ b/android/features/ConversationUI.kt
-@@ -185,10 +185,9 @@ internal fun ConversationUI(s:ChatScreen) {
+@@ -178,6 +178,20 @@ internal fun ChatScreen.click(id:String, value:String="") {
+ 
+ @Composable
+ internal fun ConversationUI(s:ChatScreen) {
++    if (!s.trial) {
++        val window = s.host.window
++        androidx.compose.runtime.DisposableEffect(window) {
++            val bars = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
++            val status = bars.isAppearanceLightStatusBars
++            val navigation = bars.isAppearanceLightNavigationBars
++            bars.isAppearanceLightStatusBars = false
++            bars.isAppearanceLightNavigationBars = false
++            onDispose {
++                bars.isAppearanceLightStatusBars = status
++                bars.isAppearanceLightNavigationBars = navigation
++            }
++        }
++    }
+     val spec=s.spec
+     val paper=Color(spec.paper)
+     val ink=Color(spec.ink)
+@@ -185,10 +199,9 @@ internal fun ConversationUI(s:ChatScreen) {
      val panel=spec.panels.firstOrNull { it.id==s.bindings.optString("panel") }
      if (!s.trial || s.interactivePreview) BackHandler(enabled=panel!=null) { s.close() }
      LaunchedEffect(panel) { if (panel!=null) focus.clearFocus() }
@@ -501,7 +574,7 @@ index 55f0713..b429485 100644
              ChatNavigation(s, panel!=null) { openSidebar ->
                  Box(Modifier.fillMaxSize()) {
                      ChatBody(s, openSidebar)
-@@ -218,15 +217,23 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
+@@ -218,15 +231,23 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
              Strip(s,spec.top,"top",stripLimit)
              Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
                  if (s.messages.length()==0 && (s.trial || !s.working)) {
@@ -518,8 +591,8 @@ index 55f0713..b429485 100644
 -                                letterSpacing=(-.6).sp, lineHeight=34.sp, textAlign=TextAlign.Center,
 +                            if (!compact) {
 +                                Image(androidx.compose.ui.res.painterResource(R.drawable.fluorite),
-+                                    contentDescription=null,
-+                                    modifier=Modifier.fillMaxWidth().aspectRatio(1.34f)
++                                    contentDescription=null, alignment=androidx.compose.ui.BiasAlignment(0f,-.76f),
++                                    modifier=Modifier.fillMaxWidth().aspectRatio(1.08f)
 +                                        .then(Modifier.fluoriteBlend()),
 +                                    contentScale=androidx.compose.ui.layout.ContentScale.Crop)
 +                                Spacer(Modifier.height(2.dp))
@@ -529,7 +602,7 @@ index 55f0713..b429485 100644
                                  fontWeight=FontWeight.SemiBold)
                          } else Component(s,id)
                      }
-@@ -647,10 +654,10 @@ private fun Thread(s:ChatScreen, extensions:TextExtensions) {
+@@ -647,10 +668,10 @@ private fun Thread(s:ChatScreen, extensions:TextExtensions) {
                  else if (showText && text.isNotBlank()) MessageTextActions(extensions, seq, if (part.body===part.original) text else part.original) {
                      if (!mine) AssistantMessage(text, spec)
                      else Text(text,
@@ -542,7 +615,7 @@ index 55f0713..b429485 100644
                  }
                  if (mine && part.last) MessageAttachments(s,seq,generated=true)
                  if (card != null) PreviewCard(s, card, zh)
-@@ -674,7 +681,7 @@ private fun Composer(
+@@ -674,7 +695,7 @@ private fun Composer(
      extensions:TextExtensions, zh:Boolean
  ) {
      var add by remember(s){ mutableStateOf(false) }
@@ -551,7 +624,7 @@ index 55f0713..b429485 100644
      val ink=Color(s.spec.ink)
      val selecting = !s.trial && s.host.attachments.selecting()
      val compiling = !s.trial && s.host.buildTip.compiling
-@@ -690,8 +697,7 @@ private fun Composer(
+@@ -690,8 +711,7 @@ private fun Composer(
      val above=s.spec.composerAbove.filter(::visible)
      Column(Modifier.fillMaxWidth().padding(start=12.dp,end=12.dp,top=7.dp,bottom=14.dp)
          .control(s,"@composer")
@@ -561,7 +634,7 @@ index 55f0713..b429485 100644
          .clip(shape).animateContentSize(tween(160), alignment = Alignment.BottomCenter)
          .padding(horizontal=4.dp,vertical=4.dp)) {
          if (extraLimit > 0.dp) {
-@@ -794,9 +800,9 @@ private fun Composer(
+@@ -794,9 +814,9 @@ private fun Composer(
                          },
                          contentAlignment=Alignment.Center) {
                          val background by animateColorAsState(if (ready) Color(s.spec.accent) else ink.copy(alpha=.07f), tween(120), label = "send readiness")

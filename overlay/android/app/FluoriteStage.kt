@@ -27,20 +27,20 @@ internal fun FluoriteStage(modifier: Modifier, phase: Float = 0f) {
                 cubicTo(w*.21f,lift*.28f+y,w*.7f,lift*1.76f,w*1.1f,-lift*.08f+y*1.6f)
             }
         }
-        val ribbon=Brush.horizontalGradient(listOf(Color.Transparent,ice.copy(.045f),ice.copy(.33f)))
+        val ribbon=Brush.horizontalGradient(listOf(Color.Transparent,ice.copy(.095f),ice.copy(.54f)))
         onDrawBehind {
             drawRect(wash)
             sky.forEachIndexed { i,p -> drawCircle(Color.White.copy(if(i%5==0).32f else .14f),(.48f+i%3*.17f).dp.toPx(),p) }
             fun light(alpha:Float) {
                 beams.forEachIndexed { i,path ->
                     drawPath(path,ribbon,alpha*when(i){2,9->1f;else->.32f},
-                        style=androidx.compose.ui.graphics.drawscope.Stroke(when(i){4->8.dp;9->1.3.dp;else->.55.dp}.toPx()))
+                        style=androidx.compose.ui.graphics.drawscope.Stroke(when(i){4->12.dp;9->1.6.dp;else->.55.dp}.toPx()))
                 }
             }
             light(1f)
             drawContext.canvas.save()
-            drawContext.canvas.translate(0f,h-lift*1.17f)
-            light(.65f)
+            drawContext.canvas.translate(0f,h-lift*1.76f)
+            light(.82f)
             drawContext.canvas.restore()
         }
     })
@@ -48,6 +48,6 @@ internal fun FluoriteStage(modifier: Modifier, phase: Float = 0f) {
 
 internal fun Modifier.fluoriteBlend() = drawWithCache {
     val dusk=Color(0xff080f22)
-    val falloff=Brush.verticalGradient(0f to dusk, .22f to Color.Transparent, .7f to Color.Transparent,1f to dusk)
+    val falloff=Brush.verticalGradient(0f to dusk, .17f to Color.Transparent, .7f to Color.Transparent,1f to dusk)
     onDrawWithContent { drawContent(); drawRect(falloff) }
 }

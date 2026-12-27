@@ -1,10 +1,10 @@
 diff --git a/.skill/skills.json b/.skill/skills.json
 new file mode 100644
-index 000000000000..ecd742082297
+index 000000000000..1e29973d50ba
 --- /dev/null
 +++ b/.skill/skills.json
 @@ -0,0 +1 @@
-+{"fluorite":"1.4.1"}
++{"fluorite":"1.4.2"}
 diff --git a/android/app/AppPages.kt b/android/app/AppPages.kt
 index 2d50114dbfa6..312b35c6b241 100644
 --- a/android/app/AppPages.kt
@@ -79,9 +79,20 @@ index 2d50114dbfa6..312b35c6b241 100644
 +            primary = Color(accent), onPrimary = paper, secondary = Color(0xff94d4f5), error = Color(0xffffa6ae), surfaceContainer = Color(0xff172941), primaryContainer = Color(0xff1f4765), onSurfaceVariant = muted,
              surfaceVariant = ink.copy(alpha = .045f), outline = ink.copy(alpha = .26f),
              outlineVariant = ink.copy(alpha = .09f)
+diff --git a/android/app/AttachmentCards.kt b/android/app/AttachmentCards.kt
+index d1140e259993..9c11b29714ab 100644
+--- a/android/app/AttachmentCards.kt
++++ b/android/app/AttachmentCards.kt
+@@ -107,5 +107,5 @@ private fun CardContent(card: Attachments.Card, ink: Color, draft: Boolean, zh:
+     } else {
+         Row(Modifier.width(if (draft) 185.dp else 232.dp).height(56.dp)
+-            .clip(shape).background(if(draft)Color.Transparent else Color(0xfff4f5f6)).then(click)
++            .clip(shape).background(if(draft)Color.Transparent else ink.copy(alpha=.11f)).then(click)
+             .padding(start = 10.dp, end = 10.dp),
+             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
 diff --git a/android/app/FluoriteStage.kt b/android/app/FluoriteStage.kt
 new file mode 100644
-index 000000000000..7c83c6975901
+index 000000000000..0684dd6f3dcf
 --- /dev/null
 +++ b/android/app/FluoriteStage.kt
 @@ -0,0 +1,53 @@
@@ -114,20 +125,20 @@ index 000000000000..7c83c6975901
 +                cubicTo(w*.21f,lift*.28f+y,w*.7f,lift*1.76f,w*1.1f,-lift*.08f+y*1.6f)
 +            }
 +        }
-+        val ribbon=Brush.horizontalGradient(listOf(Color.Transparent,ice.copy(.045f),ice.copy(.33f)))
++        val ribbon=Brush.horizontalGradient(listOf(Color.Transparent,ice.copy(.095f),ice.copy(.54f)))
 +        onDrawBehind {
 +            drawRect(wash)
 +            sky.forEachIndexed { i,p -> drawCircle(Color.White.copy(if(i%5==0).32f else .14f),(.48f+i%3*.17f).dp.toPx(),p) }
 +            fun light(alpha:Float) {
 +                beams.forEachIndexed { i,path ->
 +                    drawPath(path,ribbon,alpha*when(i){2,9->1f;else->.32f},
-+                        style=androidx.compose.ui.graphics.drawscope.Stroke(when(i){4->8.dp;9->1.3.dp;else->.55.dp}.toPx()))
++                        style=androidx.compose.ui.graphics.drawscope.Stroke(when(i){4->12.dp;9->1.6.dp;else->.55.dp}.toPx()))
 +                }
 +            }
 +            light(1f)
 +            drawContext.canvas.save()
-+            drawContext.canvas.translate(0f,h-lift*1.17f)
-+            light(.65f)
++            drawContext.canvas.translate(0f,h-lift*1.76f)
++            light(.82f)
 +            drawContext.canvas.restore()
 +        }
 +    })
@@ -135,9 +146,27 @@ index 000000000000..7c83c6975901
 +
 +internal fun Modifier.fluoriteBlend() = drawWithCache {
 +    val dusk=Color(0xff080f22)
-+    val falloff=Brush.verticalGradient(0f to dusk, .22f to Color.Transparent, .7f to Color.Transparent,1f to dusk)
++    val falloff=Brush.verticalGradient(0f to dusk, .17f to Color.Transparent, .7f to Color.Transparent,1f to dusk)
 +    onDrawWithContent { drawContent(); drawRect(falloff) }
 +}
+diff --git a/android/app/PreviewCard.kt b/android/app/PreviewCard.kt
+index 8a129c769853..a2b5e6acb74f 100644
+--- a/android/app/PreviewCard.kt
++++ b/android/app/PreviewCard.kt
+@@ -84,5 +84,5 @@ internal fun PreviewCard(screen: ChatScreen, card: JSONObject, zh: Boolean) {
+                 Text(stateLabel(state, zh), fontSize = 13.sp, lineHeight = 19.sp,
+                     color = when (state) {
+-                        "Conflict", "Failed" -> Color(0xffaf312c)
++                        "Conflict", "Failed" -> Color(0xffff9daf)
+                         else -> ink.copy(alpha = .64f)
+                     })
+@@ -110,5 +110,5 @@ internal fun PreviewCard(screen: ChatScreen, card: JSONObject, zh: Boolean) {
+                             .padding(horizontal = 14.dp, vertical = 9.dp),
+                             fontSize = 14.sp, fontWeight = FontWeight.Medium, lineHeight = 19.sp,
+-                            color = if(!interactive)Color(0xff666b72) else if(primary)Color.White else ink)
++                            color = if(!interactive)Color(0xff666b72) else if(primary)Color(screen.spec.paper) else ink)
+                     }
+                 }
 diff --git a/android/app/ScreenSpec.kt b/android/app/ScreenSpec.kt
 index e409784eebf4..01a1ac2213b9 100644
 --- a/android/app/ScreenSpec.kt
@@ -1773,11 +1802,45 @@ index c26e47be13b7..0fa80ad2626a 100644
 +    <color name="vi_paper">#080F22</color>
 +    <color name="vi_ink">#E1F8FF</color>
  </resources>
+diff --git a/android/features/ActivityTimeline.kt b/android/features/ActivityTimeline.kt
+index df589eb3e3ca..4c93f2cc8237 100644
+--- a/android/features/ActivityTimeline.kt
++++ b/android/features/ActivityTimeline.kt
+@@ -264,8 +264,8 @@ internal fun ActivityTimeline(
+                     // The elapsed clock and tool events already convey liveness. Do not
+                     // invalidate the entire chat window every vsync while the model waits.
+-                    Box(Modifier.size(8.dp).background(ink, CircleShape))
++                    Box(Modifier.size(9.dp).rotate(45f).background(Color(s.spec.accent)))
+                     Spacer(Modifier.width(8.dp))
+                 }
+-                Text(title, Modifier.weight(1f, fill = false), color = if (running) ink else muted,
++                Text(title, Modifier.weight(1f, fill = false), color = Color(s.spec.accent),
+                     fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                 if (!waiting && elapsed > 0 && (!running || elapsed >= 1000)) {
 diff --git a/android/features/ConversationUI.kt b/android/features/ConversationUI.kt
-index 55f0713e4940..b429485e7646 100644
+index 55f0713e4940..f5fc66463157 100644
 --- a/android/features/ConversationUI.kt
 +++ b/android/features/ConversationUI.kt
-@@ -186,8 +186,7 @@ internal fun ConversationUI(s:ChatScreen) {
+@@ -179,4 +179,18 @@ internal fun ChatScreen.click(id:String, value:String="") {
+ @Composable
+ internal fun ConversationUI(s:ChatScreen) {
++    if (!s.trial) {
++        val window = s.host.window
++        androidx.compose.runtime.DisposableEffect(window) {
++            val bars = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
++            val status = bars.isAppearanceLightStatusBars
++            val navigation = bars.isAppearanceLightNavigationBars
++            bars.isAppearanceLightStatusBars = false
++            bars.isAppearanceLightNavigationBars = false
++            onDispose {
++                bars.isAppearanceLightStatusBars = status
++                bars.isAppearanceLightNavigationBars = navigation
++            }
++        }
++    }
+     val spec=s.spec
+     val paper=Color(spec.paper)
+@@ -186,8 +200,7 @@ internal fun ConversationUI(s:ChatScreen) {
      if (!s.trial || s.interactivePreview) BackHandler(enabled=panel!=null) { s.close() }
      LaunchedEffect(panel) { if (panel!=null) focus.clearFocus() }
 -    MaterialTheme(colorScheme=lightColorScheme(
@@ -1788,7 +1851,7 @@ index 55f0713e4940..b429485e7646 100644
 +            FluoriteStage(Modifier.fillMaxSize())
              ChatNavigation(s, panel!=null) { openSidebar ->
                  Box(Modifier.fillMaxSize()) {
-@@ -219,6 +218,6 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
+@@ -219,6 +232,6 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
              Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) {
                  if (s.messages.length()==0 && (s.trial || !s.working)) {
 -                    Column(Modifier.control(s,"home").verticalScroll(rememberScrollState())
@@ -1797,15 +1860,15 @@ index 55f0713e4940..b429485e7646 100644
 +                        .padding(vertical=8.dp),
                          horizontalAlignment=Alignment.CenterHorizontally,
                          verticalArrangement=Arrangement.spacedBy(18.dp)) {
-@@ -226,6 +225,14 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
+@@ -226,6 +239,14 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
                              val greeting = if (zh && spec.welcome == "What’s on your mind?") "想聊些什么？"
                                  else spec.welcome
 -                            Text(greeting, Modifier.control(s, id), fontSize=24.sp,
 -                                letterSpacing=(-.6).sp, lineHeight=34.sp, textAlign=TextAlign.Center,
 +                            if (!compact) {
 +                                Image(androidx.compose.ui.res.painterResource(R.drawable.fluorite),
-+                                    contentDescription=null,
-+                                    modifier=Modifier.fillMaxWidth().aspectRatio(1.34f)
++                                    contentDescription=null, alignment=androidx.compose.ui.BiasAlignment(0f,-.76f),
++                                    modifier=Modifier.fillMaxWidth().aspectRatio(1.08f)
 +                                        .then(Modifier.fluoriteBlend()),
 +                                    contentScale=androidx.compose.ui.layout.ContentScale.Crop)
 +                                Spacer(Modifier.height(2.dp))
@@ -1814,7 +1877,7 @@ index 55f0713e4940..b429485e7646 100644
 +                                letterSpacing=(-.7).sp, lineHeight=34.sp, textAlign=TextAlign.Center,
                                  fontWeight=FontWeight.SemiBold)
                          } else Component(s,id)
-@@ -648,8 +655,8 @@ private fun Thread(s:ChatScreen, extensions:TextExtensions) {
+@@ -648,8 +669,8 @@ private fun Thread(s:ChatScreen, extensions:TextExtensions) {
                      if (!mine) AssistantMessage(text, spec)
                      else Text(text,
 -                        Modifier.widthIn(max=310.dp).background(Color(spec.bubble),RoundedCornerShape(spec.radius.dp))
@@ -1825,14 +1888,14 @@ index 55f0713e4940..b429485e7646 100644
 +                        letterSpacing=(-.12).sp, color=Color(0xff0e223b))
                  }
                  if (mine && part.last) MessageAttachments(s,seq,generated=true)
-@@ -675,5 +682,5 @@ private fun Composer(
+@@ -675,5 +696,5 @@ private fun Composer(
  ) {
      var add by remember(s){ mutableStateOf(false) }
 -    val shape=RoundedCornerShape((s.spec.radius+6).dp)
 +    val shape=FluoriteCut
      val ink=Color(s.spec.ink)
      val selecting = !s.trial && s.host.attachments.selecting()
-@@ -691,6 +698,5 @@ private fun Composer(
+@@ -691,6 +712,5 @@ private fun Composer(
      Column(Modifier.fillMaxWidth().padding(start=12.dp,end=12.dp,top=7.dp,bottom=14.dp)
          .control(s,"@composer")
 -        .softEdge((s.spec.radius+6).dp)
@@ -1840,7 +1903,7 @@ index 55f0713e4940..b429485e7646 100644
 +        .background(Brush.linearGradient(listOf(Color(0xff1c3454),Color(0xff0f203a))),shape).border(1.dp,Brush.horizontalGradient(listOf(Color(0xff314866),Color(0xff356a89))),shape)
          .clip(shape).animateContentSize(tween(160), alignment = Alignment.BottomCenter)
          .padding(horizontal=4.dp,vertical=4.dp)) {
-@@ -795,7 +801,7 @@ private fun Composer(
+@@ -795,7 +815,7 @@ private fun Composer(
                          contentAlignment=Alignment.Center) {
                          val background by animateColorAsState(if (ready) Color(s.spec.accent) else ink.copy(alpha=.07f), tween(120), label = "send readiness")
 -                        Box(Modifier.size(38.dp).background(background,CircleShape), contentAlignment=Alignment.Center) {
@@ -2169,7 +2232,7 @@ index 000000000000..084cbb2057c3
 +{"description":"Stage light and reading contrast","entries":[{"title":"Voice","text":"Cyan filaments frame quiet midnight reading. Porcelain cuts distinguish your messages, cyan marks the current action."},{"title":"Motion","text":"Settle after a tap. Respect motion scale and never loop behind reading."}]}
 diff --git a/application/skills/fluorite/skill.json b/application/skills/fluorite/skill.json
 new file mode 100644
-index 000000000000..5b06cd59d398
+index 000000000000..8c6e5251cbc5
 --- /dev/null
 +++ b/application/skills/fluorite/skill.json
 @@ -0,0 +1,37 @@
@@ -2180,7 +2243,7 @@ index 000000000000..5b06cd59d398
 +  "id": "fluorite",
 +  "name": "Fluorite",
 +  "nameZh": "萤石",
-+  "version": "1.4.1",
++  "version": "1.4.2",
 +  "icon": "icon.svg",
 +  "nativeEntry": "FluoriteModule",
 +  "description": "A visual theme for Vivy. Stage lighting gives way to quiet blue conversations.",
