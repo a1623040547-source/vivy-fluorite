@@ -115,7 +115,7 @@ index cc1fc0e..6395e38 100644
              }
          }
 diff --git a/android/features/ConversationUI.kt b/android/features/ConversationUI.kt
-index f218f03..392c569 100644
+index f218f03..1c477b3 100644
 --- a/android/features/ConversationUI.kt
 +++ b/android/features/ConversationUI.kt
 @@ -187,7 +187,7 @@ internal fun ConversationUI(s:ChatScreen) {
@@ -127,18 +127,25 @@ index f218f03..392c569 100644
          Surface(Modifier.fillMaxSize(), color=paper, contentColor=ink) {
              ChatNavigation(s, panel!=null) { openSidebar ->
                  Box(Modifier.fillMaxSize()) {
-@@ -225,8 +225,9 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
+@@ -225,8 +225,16 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
                          for (id in spec.home) if(id=="welcome") {
                              val greeting = if (zh && spec.welcome == "What’s on your mind?") "想聊些什么？"
                                  else spec.welcome
-+                            if (!compact) FluoriteStage(Modifier.widthIn(max=340.dp).fillMaxWidth().aspectRatio(2.14f))
++                            if (!compact) {
++                                Image(androidx.compose.ui.res.painterResource(R.drawable.fluorite),
++                                    contentDescription=null,
++                                    modifier=Modifier.widthIn(max=460.dp).fillMaxWidth().aspectRatio(2f)
++                                        .clip(RoundedCornerShape(26.dp,26.dp,26.dp,6.dp)),
++                                    contentScale=androidx.compose.ui.layout.ContentScale.Crop)
++                                Spacer(Modifier.height(2.dp))
++                            }
                              Text(greeting, Modifier.control(s, id), fontSize=24.sp,
 -                                letterSpacing=(-.6).sp, lineHeight=34.sp, textAlign=TextAlign.Center,
 +                                letterSpacing=(-.36).sp, lineHeight=34.sp, textAlign=TextAlign.Center,
                                  fontWeight=FontWeight.SemiBold)
                          } else Component(s,id)
                      }
-@@ -648,7 +649,7 @@ private fun Thread(s:ChatScreen, extensions:TextExtensions) {
+@@ -648,7 +656,7 @@ private fun Thread(s:ChatScreen, extensions:TextExtensions) {
                  else if (showText && text.isNotBlank()) MessageTextActions(extensions, seq, if (part.body===part.original) text else part.original) {
                      if (!mine) AssistantMessage(text, spec)
                      else Text(text,
@@ -147,7 +154,7 @@ index f218f03..392c569 100644
                              .padding(horizontal=16.dp,vertical=10.dp),
                          fontSize=spec.body.sp,lineHeight=(spec.body+8).sp,
                          letterSpacing=(-.12).sp, color=Color(spec.ink))
-@@ -675,7 +676,7 @@ private fun Composer(
+@@ -675,7 +683,7 @@ private fun Composer(
      extensions:TextExtensions, zh:Boolean
  ) {
      var add by remember(s){ mutableStateOf(false) }
@@ -156,7 +163,7 @@ index f218f03..392c569 100644
      val ink=Color(s.spec.ink)
      val selecting = !s.trial && s.host.attachments.selecting()
      val compiling = !s.trial && s.host.buildTip.compiling
-@@ -693,7 +694,7 @@ private fun Composer(
+@@ -693,7 +701,7 @@ private fun Composer(
          .control(s,"@composer")
          .animateContentSize(tween(160), alignment = Alignment.BottomCenter)
          .shadow(3.dp,shape,ambientColor=Color.Black.copy(alpha=.15f),spotColor=Color.Black.copy(alpha=.12f))

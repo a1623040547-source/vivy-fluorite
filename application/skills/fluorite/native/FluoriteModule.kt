@@ -45,37 +45,28 @@ internal class FluoriteModule : SkillModule, SkillPages {
     @Composable
     override fun Page(host: Main, route: String, zh: Boolean, open: (String) -> Unit) {
         val style = remember(host) { DialogStyle.current(host) }
-        val paper = Color(style.surface)
         fun t(en: String, cn: String) = if (zh) cn else en
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.fluorite),
+                t("A glint of stage light in Vivy’s eye","映在 Vivy 眼中的舞台光"),
+                Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(24.dp)),
+                contentScale=androidx.compose.ui.layout.ContentScale.Crop)
+            Spacer(Modifier.height(24.dp))
+            Text("Sing My Pleasure", Modifier.fillMaxWidth(), color=Color(style.ink), fontSize=30.sp,
+                lineHeight=38.sp, letterSpacing=(-.7).sp, fontWeight=FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+            Text(t("The stage lights meet in a V. When you start writing, the light recedes to the edge of your words.",
+                "两束舞台光交汇成 V。开始书写，光就退到字句的边缘。"),
+                Modifier.fillMaxWidth(), color=Color(0xff4c627b), fontSize=16.sp, lineHeight=25.sp)
+            Spacer(Modifier.height(22.dp))
             var forward by remember { mutableStateOf(false) }
             val phase by animateFloatAsState(if (forward) 1f else 0f, tween(760), label = "Fluorite")
-            val tap = t("Tap to send a pulse of light", "轻触，让光沿声波散开")
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(paper)
+            val tap = t("Touch the light to send a pulse", "轻触，让光沿声波散开")
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White)
                 .clickable(role = Role.Button, onClickLabel = tap) { forward = !forward }
-                .padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                .padding(top = 6.dp,bottom=20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 FluoriteStage(Modifier.fillMaxWidth().aspectRatio(2.1f), phase)
-                Text(tap, color = Color(style.accent), fontSize = 15.sp, lineHeight = 22.sp)
-            }
-            Spacer(Modifier.height(24.dp))
-            Text("Sing my pleasure", color = Color(style.ink), fontSize = 25.sp,
-                lineHeight = 34.sp, fontWeight = FontWeight.Medium)
-            Text(t("Two beams meet in a V.", "两束光交汇成 V。"),
-                color = Color(style.ink), fontSize = 16.sp, lineHeight = 26.sp)
-            Spacer(Modifier.height(28.dp))
-            Text(t("Dialog contrast", "对话框配色对比度"), Modifier.fillMaxWidth(),
-                color = Color(style.ink), fontSize = 14.sp, lineHeight = 22.sp)
-            Spacer(Modifier.height(8.dp))
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(paper)) {
-                for ((label, fg) in listOf(t("Body text", "正文") to style.ink,
-                    t("Action", "操作") to style.accent)) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(label, Modifier.weight(1f), color = Color(fg), fontSize = 16.sp)
-                        Text(String.format(Locale.ROOT, "%.2f : 1", contrast(fg, style.surface)),
-                            color = Color(fg), fontWeight = FontWeight.Medium, fontSize = 16.sp)
-                    }
-                }
+                Text(tap, color = Color(style.accent), fontSize = 15.sp,lineHeight=22.sp)
             }
         }
     }
