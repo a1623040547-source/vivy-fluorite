@@ -163,15 +163,6 @@ index f218f03..1c477b3 100644
      val ink=Color(s.spec.ink)
      val selecting = !s.trial && s.host.attachments.selecting()
      val compiling = !s.trial && s.host.buildTip.compiling
-@@ -693,7 +701,7 @@ private fun Composer(
-         .control(s,"@composer")
-         .animateContentSize(tween(160), alignment = Alignment.BottomCenter)
-         .shadow(3.dp,shape,ambientColor=Color.Black.copy(alpha=.15f),spotColor=Color.Black.copy(alpha=.12f))
--        .background(Color(s.spec.paper),shape).border(1.dp,Color(0xffd9dde2),shape)
-+        .background(Color.White,shape).border(1.dp,Brush.linearGradient(listOf(Color(0xff72bfcc),Color(0xffc1d4ec),Color(0xff93a5d9))),shape)
-         .padding(horizontal=4.dp,vertical=4.dp)) {
-         if (extraLimit > 0.dp) {
-             Column(Modifier.fillMaxWidth().heightIn(max=extraLimit).verticalScroll(rememberScrollState())) {
 diff --git a/android/features/InlineQuestion.kt b/android/features/InlineQuestion.kt
 index 1a3640d..3738bec 100644
 --- a/android/features/InlineQuestion.kt
