@@ -5,7 +5,8 @@
   "id": "fluorite",
   "name": "Fluorite",
   "nameZh": "萤石",
-  "version": "1.6.0",
+  "version": "1.6.1",
+  "placement": "applications",
   "composition": 1,
   "relations": [
     {"kind":"customizes","skill":"ui","capability":"appearance","version":"1.x"}
