@@ -5,7 +5,11 @@
   "id": "fluorite",
   "name": "Fluorite",
   "nameZh": "萤石",
-  "version": "1.5.0",
+  "version": "1.6.0",
+  "composition": 1,
+  "relations": [
+    {"kind":"customizes","skill":"ui","capability":"appearance","version":"1.x"}
+  ],
   "icon": "icon.svg",
   "nativeEntry": "FluoriteModule",
   "description": "A visual theme for Vivy. Stage lighting gives way to quiet blue conversations.",
