@@ -1,6 +1,6 @@
 # Fluorite · 萤石
 
-Fluorite 是 [Vivy](https://github.com/a1623040547-source/Vivy) 的非官方 Android 主题，视觉设计取材于动画《Vivy -Fluorite Eye’s Song-》。
+Fluorite 是 [Vivy](https://github.com/a1623040547-source/Vivy) 的非官方、非商业 Android 同人主题，灵感来自动画《Vivy -Fluorite Eye’s Song-》。
 
 主题覆盖应用图标、启动页、会话和导航。人物肖像只在空会话中出现。开始对话后，深蓝背景和浅色气泡为正文留出空间。
 
@@ -14,4 +14,4 @@ Fluorite 是 [Vivy](https://github.com/a1623040547-source/Vivy) 的非官方 And
 
 ## 许可
 
-原创部分采用 [MITNC-1.0](LICENSE)。[角色图像及第三方权利说明](NOTICE.md)
+原创代码和文档采用 [MITNC-1.0](LICENSE)。[角色图像及第三方权利说明](NOTICE.md)
