@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "hostApi": 1,
+  "runtime": "compiled",
+  "id": "fluorite",
+  "name": "Fluorite",
+  "nameZh": "萤石",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "nativeEntry": "FluoriteModule",
+  "description": "Stage lighting from the world of Vivy, reimagined for everyday conversations.",
+  "descriptionZh": "把《Vivy》的舞台光带进日常对话。",
+  "agentGuide": "Read palette for this installed edition’s dialog colors and foreground-to-paper contrast ratios. Check the design resource for legibility and motion. Keep the current project’s interaction contracts. The edition is delivered as source.",
+  "resources": {
+    "design": "resources/design.json"
+  },
+  "ui": {
+    "home": "stage",
+    "pages": [
+      "stage"
+    ]
+  },
+  "actions": [
+    "palette"
+  ],
+  "actionSpecs": {
+    "palette": {
+      "description": "Read installed dialog colors in #RRGGBB (ink, paper, accent) and WCAG ratios against paper (contrast for ink, accentContrast for accent).",
+      "effect": "read",
+      "fields": [],
+      "outputs": {
+        "data": "data"
+      }
+    }
+  },
+  "agentGuideZh": "用 palette 读取当前安装版本的对话框配色、正文和操作相对底色的对比度。查阅 design 资源了解可读性与动效。保留当前工程的交互约定。主题随源码交付。"
+}

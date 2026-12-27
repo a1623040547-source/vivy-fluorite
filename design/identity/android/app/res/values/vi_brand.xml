@@ -1,0 +1,9 @@
+<resources>
+    <color name="vi_base">#11233F</color>
+    <string name="vi_name" translatable="false">Vivy</string>
+    <string name="vi_line" translatable="false">Sing my pleasure</string>
+    <style name="ViBase" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/vi_window</item>
+    </style>
+    <style name="ViStart" parent="ViBase"/>
+</resources>
