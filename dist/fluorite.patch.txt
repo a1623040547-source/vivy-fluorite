@@ -6,17 +6,17 @@ index 000000000000..74182df25bf9
 @@ -0,0 +1 @@
 +{"fluorite":"1.3.0"}
 diff --git a/android/app/AppPages.kt b/android/app/AppPages.kt
-index 740047db2d43..a47b0b0d878c 100644
+index 740047db2d43..9932e0ac51fe 100644
 --- a/android/app/AppPages.kt
 +++ b/android/app/AppPages.kt
-@@ -1,6 +1,7 @@
- package app.vivy.android
- 
- import android.view.View
+@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.setValue
+ import kotlinx.coroutines.CancellationException
+ import androidx.compose.foundation.layout.*
 +import androidx.compose.foundation.background
- import android.view.WindowManager.LayoutParams.FLAG_SECURE
- import androidx.activity.compose.PredictiveBackHandler
- import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.verticalScroll
+ import androidx.compose.material3.*
 @@ -63,6 +64,7 @@ internal class AppPages(private val host: Main) {
                              settle()
                              reveal(page)
@@ -1688,10 +1688,10 @@ index 000000000000..5643447882f2
 +</svg>
 diff --git a/application/skills/fluorite/native/FluoriteModule.kt b/application/skills/fluorite/native/FluoriteModule.kt
 new file mode 100644
-index 000000000000..d94629aec019
+index 000000000000..8344125114b3
 --- /dev/null
 +++ b/application/skills/fluorite/native/FluoriteModule.kt
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,78 @@
 +package app.vivy.android
 +
 +import androidx.compose.animation.core.animateFloatAsState
@@ -1741,27 +1741,32 @@ index 000000000000..d94629aec019
 +        val style = remember(host) { DialogStyle.current(host) }
 +        fun t(en: String, cn: String) = if (zh) cn else en
 +        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.fluorite),
-+                t("A glint of stage light in Vivy’s eye","映在 Vivy 眼中的舞台光"),
-+                Modifier.fillMaxWidth().aspectRatio(2f).clip(RoundedCornerShape(24.dp)),
-+                contentScale=androidx.compose.ui.layout.ContentScale.Crop)
-+            Spacer(Modifier.height(24.dp))
 +            Text("Sing My Pleasure", Modifier.fillMaxWidth(), color=Color(style.ink), fontSize=30.sp,
 +                lineHeight=38.sp, letterSpacing=(-.7).sp, fontWeight=FontWeight.SemiBold)
 +            Spacer(Modifier.height(8.dp))
-+            Text(t("The stage lights meet in a V. When you start writing, the light recedes to the edge of your words.",
-+                "两束舞台光交汇成 V。开始书写，光就退到字句的边缘。"),
++            Text(t("A stage light opens each new chat. Once you send a message, the portrait gives way to your words.",
++                "新会话亮起舞台光。发出第一句话，肖像退场，留给文字一片浅蓝。"),
 +                Modifier.fillMaxWidth(), color=Color(0xff4c627b), fontSize=16.sp, lineHeight=25.sp)
 +            Spacer(Modifier.height(22.dp))
 +            var forward by remember { mutableStateOf(false) }
 +            val phase by animateFloatAsState(if (forward) 1f else 0f, tween(760), label = "Fluorite")
-+            val tap = t("Touch the light to send a pulse", "轻触，让光沿声波散开")
++            val tap = t("Tap to preview the light effect", "轻触预览光效")
 +            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White)
 +                .clickable(role = Role.Button, onClickLabel = tap) { forward = !forward }
 +                .padding(top = 6.dp,bottom=20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
 +                FluoriteStage(Modifier.fillMaxWidth().aspectRatio(2.1f), phase)
 +                Text(tap, color = Color(style.accent), fontSize = 15.sp,lineHeight=22.sp)
 +            }
++            Spacer(Modifier.height(28.dp))
++            Text(t("Conversation preview", "对话预览"), Modifier.fillMaxWidth(), color=Color(0xff4c627b),fontSize=14.sp)
++            Spacer(Modifier.height(16.dp))
++            Text(t("Where does the light go?", "灯光去了哪里？"), Modifier.align(Alignment.End)
++                .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xffddeeff),Color(0xffe2e9fd))),
++                    RoundedCornerShape(21.dp,21.dp,5.dp,21.dp)).padding(horizontal=16.dp,vertical=10.dp),
++                color=Color(style.ink),fontSize=16.sp, lineHeight=24.sp)
++            Spacer(Modifier.height(16.dp))
++            Text(t("Look at the blue along the edge of your message.", "看，消息边缘还留着一点蓝。"),
++                Modifier.fillMaxWidth(),color=Color(style.ink),fontSize=16.sp,lineHeight=24.sp)
 +        }
 +    }
 +}
@@ -1774,7 +1779,7 @@ index 000000000000..0e12e802a522
 +{"description":"Stage light and reading contrast","entries":[{"title":"Voice","text":"One wave at entry. Keep the reading field still. Deep blue actions on porcelain, cyan only as light."},{"title":"Motion","text":"Settle after a tap. Respect motion scale and never loop behind reading."}]}
 diff --git a/application/skills/fluorite/skill.json b/application/skills/fluorite/skill.json
 new file mode 100644
-index 000000000000..4b4754c559bb
+index 000000000000..afe057214887
 --- /dev/null
 +++ b/application/skills/fluorite/skill.json
 @@ -0,0 +1,37 @@
@@ -1785,7 +1790,7 @@ index 000000000000..4b4754c559bb
 +  "id": "fluorite",
 +  "name": "Fluorite",
 +  "nameZh": "萤石",
-+  "version": "1.3.0",
++  "version": "1.3.1",
 +  "icon": "icon.svg",
 +  "nativeEntry": "FluoriteModule",
 +  "description": "Stage lighting from the world of Vivy, reimagined for everyday conversations.",
