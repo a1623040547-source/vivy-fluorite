@@ -68,10 +68,10 @@ internal class FluoriteModule : SkillModule, SkillPages {
             Spacer(Modifier.height(16.dp))
             Text(t("Where does the light go?", "灯光去了哪里？"), Modifier.align(Alignment.End)
                 .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xffddeeff),Color(0xffe2e9fd))),
-                    RoundedCornerShape(21.dp,21.dp,5.dp,21.dp)).padding(horizontal=16.dp,vertical=10.dp),
+                    RoundedCornerShape(18.dp,18.dp,5.dp,18.dp)).padding(horizontal=16.dp,vertical=10.dp),
                 color=Color(style.ink),fontSize=16.sp, lineHeight=24.sp)
             Spacer(Modifier.height(16.dp))
-            Text(t("Look at the blue along the edge of your message.", "看，消息边缘还留着一点蓝。"),
+            Text(t("It softens into the blue of your message.", "它化进了消息里那一抹浅蓝。"),
                 Modifier.fillMaxWidth(),color=Color(style.ink),fontSize=16.sp,lineHeight=24.sp)
         }
     }
