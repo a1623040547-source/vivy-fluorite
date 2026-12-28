@@ -1,10 +1,10 @@
 diff --git a/.skill/skills.json b/.skill/skills.json
 new file mode 100644
-index 000000000000..731313545827
+index 000000000000..4b0c0e5d605a
 --- /dev/null
 +++ b/.skill/skills.json
 @@ -0,0 +1 @@
-+{"fluorite":"1.5.1"}
++{"fluorite":"1.0.0"}
 diff --git a/android/app/AppPages.kt b/android/app/AppPages.kt
 index 3b6dc9e4ca20..f465844a99a5 100644
 --- a/android/app/AppPages.kt
@@ -2414,7 +2414,7 @@ index 000000000000..084cbb2057c3
 +{"description":"Stage light and reading contrast","entries":[{"title":"Voice","text":"Cyan filaments frame quiet midnight reading. Porcelain cuts distinguish your messages, cyan marks the current action."},{"title":"Motion","text":"Settle after a tap. Respect motion scale and never loop behind reading."}]}
 diff --git a/application/skills/fluorite/skill.json b/application/skills/fluorite/skill.json
 new file mode 100644
-index 000000000000..d6b383fe4423
+index 000000000000..a0f3db48d11d
 --- /dev/null
 +++ b/application/skills/fluorite/skill.json
 @@ -0,0 +1,47 @@
@@ -2425,7 +2425,7 @@ index 000000000000..d6b383fe4423
 +  "id": "fluorite",
 +  "name": "Fluorite",
 +  "nameZh": "萤石",
-+  "version": "1.5.1",
++  "version": "1.0.0",
 +  "icon": "icon.svg",
 +  "nativeEntry": "FluoriteModule",
 +  "description": "A visual theme for Vivy. Stage lighting gives way to quiet blue conversations.",
