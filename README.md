@@ -1,17 +1,19 @@
 # Fluorite · 萤石
 
-Fluorite 是 [Vivy](https://github.com/a1623040547-source/Vivy) 的非官方、非商业 Android 同人主题，灵感来自动画《Vivy -Fluorite Eye’s Song-》。
+Fluorite is an unofficial, noncommercial Android theme for [Vivy](https://github.com/a1623040547-source/Vivy), inspired by *Vivy -Fluorite Eye’s Song-*.
 
-主题覆盖应用图标、启动页、会话和导航。人物肖像只在空会话中出现。开始对话后，深蓝背景和浅色气泡为正文留出空间。
+The theme changes the launcher icon, startup screen, conversations and navigation. A still portrait appears in an empty chat. Once the conversation starts, the portrait gives way to the messages.
 
-| 新会话 | 主题内的对话预览 |
+| New conversation | Conversation preview |
 | :---: | :---: |
-| ![空会话中的舞台与侧影](design/examples/home.jpg) | ![萤石的消息样式预览](design/examples/glow.jpg) |
+| ![A portrait on a deep blue stage above the input field](design/examples/home.jpg) | ![Light message bubbles against the dark stage](design/examples/glow.jpg) |
 
-安装后，在 **Skills → Fluorite** 预览对话效果。需要调整配色或布局时，直接在 Vivy 工程会话中说明需求。界面改动经手机编译和 Android 更新确认后生效。
+## Using Fluorite
 
-[设计说明](design/README.md) · [开发指南](DEVELOPMENT.md) · [Vivy Skill 规范](https://github.com/a1623040547-source/Vivy/blob/275d222dfe61afbf011f9e8401dd3a52632630d8/ARCHITECTURE.md#skill-的两个使用面)
+Fluorite changes Vivy’s source. In the Vivy project chat, share this repository URL and describe the change you want. Review the proposed changes and any conflicts with your version before installing the rebuilt app.
 
-## 许可
+Open **Skills → Fluorite** to preview the installed theme. To customize it or restore the default appearance, ask in the same project chat. Changes take effect with an app update.
 
-原创代码和文档采用 [MITNC-1.0](LICENSE)。[角色图像及第三方权利说明](NOTICE.md)
+[Design](design/README.md) · [Development and compatibility](DEVELOPMENT.md) · [Skill manifest](application/skills/fluorite/skill.json)
+
+Original code and documentation are licensed under [MITNC-1.0](LICENSE). See the [notice](NOTICE.md) for character imagery and third-party rights.

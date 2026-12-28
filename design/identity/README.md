@@ -1,14 +1,5 @@
-# 萤石 · 舞台与阅读
+# Launcher and startup assets
 
-[作品官网](https://vivy-portal.com/) 的三张主视觉中，深色空间、发丝的亮边和白衣斜裁在不同背景下仍可辨认。将这些关系放到操作中，头像撤离后也应能认出同一主题。
+Edit the vectors and startup layouts in [android](android/). Run `python3 design/identity/check.py HOST_SOURCE ANDROID_SDK` from the repository root to check masks and resource links. Inspect round and square launchers and the transition to the empty chat on a device.
 
-| 位置 | 静止 | 变化 |
-|---|---|---|
-| 启动与空会话 | 晶体 V，静态原创肖像 | 键盘压缩空间时优先保留输入，消息出现后撤去肖像 |
-| 会话 | 正文落在暗场，提问落在亮面 | 正在发送与停止沿用原状态，切角操作随可用性变化 |
-| 导航 | 青色细线连接技能、工作空间与抽屉 | 瓷白切面跟随当前会话，遮罩压低后层 |
-| 独立技能 | 暗色目录与浅色内页各有自己的可读区 | 复用技能原生图形与动作，只有萤石本身演示光效 |
-
-观察了 B 站装扮[资源索引](https://github.com/KimmyXYC/bilibili-skin/tree/7f2db660cf656f3654666997f10a356d4dff7981) 所指向的两组公开素材。33346 在页眉与底栏分配前后景，6030 用同一轮廓表达两种动作。这里借鉴跨界面持续辨认与同一位置变化反馈。未运行 B 站客户端，未分发参考图。
-
-原始矢量与启动布局在本目录 android 下。check.py 接收宿主源码路径和 Android SDK 路径，核对遮罩边界及资源链接。WebP 只供本地个人主题，静音，未附动画片段。
+The [original series artwork](https://vivy-portal.com/) informed the edge lighting and diagonal cuts. The [skin resource index](https://github.com/KimmyXYC/bilibili-skin/tree/7f2db660cf656f3654666997f10a356d4dff7981) provided examples of foreground separation (33346) and action feedback within a stable silhouette (6030). Reference images are excluded from the package.

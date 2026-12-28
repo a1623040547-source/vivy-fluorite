@@ -1,26 +1,7 @@
-# 外部 Skill 如何进入工程
+# Host integration
 
-默认 Vivy 511 · bea54c1。Fluorite 项目单独维护，默认安装包不含主题。
+Fluorite is a compiled Skill with changes to shared host surfaces. Resolve the source revision, compare it with the actual target and merge the project binding without replacing other entries in `.skill/skills.json`. Keep other projects’ bindings independent.
 
-## 从来源到实际界面
+A preview reports the installed module. A staged change belongs to the working tree. Only an installed and verified update establishes the active edition. Do not infer it from a successful fetch or build.
 
-1. 文件入口读取发布补丁。GitHub 入口解析公开仓库和可选引用，固定到一次提交，再按树读取相应文件。标准 SKILL.md 按纯参考资料处理，不导入链接、脚本或运行权限。Vivy 项目清单及可选的同名发行补丁走原生导入。
-2. Creator 展示来源和内容摘要。文件 SHA-256 用于比对收到的字节，不能证明作者身份，也不锁定整个宿主。审核清单 schema 2、hostApi 1、项目范围、入口、资源及允许修改的文件。涉及宿主界面时会在信任操作前提示。
-3. 在临时目录用当前工程涉及的文件检查并应用 Git 差异。先做 git apply --check，再准备候选。按当前工程已有绑定合并 Skill ID 和版本。独立项目目录、能力指引与应用页面随宿主源码一同编译。Android 仍决定更新安装是否允许。
-4. 空会话、交互控件、消息、启动资源与其他宿主界面在构建时改变。技能里的舞台预览只展示局部效果，不能切换整个应用。已安装的代码以宿主身份运行。
-
-## 多个项目与更新
-
-| 情况 | 当前可预期的行为 |
-|---|---|
-| 同一 Skill 再次导入 | 已有同名文件或绑定冲突会拒绝。不能用首装入口覆盖已有源码。 |
-| 不同 ID | 不相交的改动可同时进入源码。相同文件或相同片段可能冲突。即使 Git 可以应用，也需检查样式、资源和行为是否互相影响。没有运行时主题优先级。 |
-| 宿主升级 | 工程内的增量迭代可继续带着主题。独立发布的默认 APK 使用自己的源码，更新时不会替用户重放补丁。版本号、签名与系统规则决定能否覆盖。 |
-| 主题升级 | 从已安装的确切修订生成差量，核对修改范围并在隔离工程复编。不要将版本号相同视作源码相同。 |
-| 撤回 | 未确认时取消导入。已在工程中生效时，按实际差异还原主题文件与绑定，再以更高版本编译安装。不存在内置一键撤回。 |
-
-## 如何判断兼容
-
-509 可审阅 1.4.3。510 统一消息与交接气泡为 UserBubble，旧补丁上下文失效。重新适配并保留宿主行为后，1.4.5 同一文件可在默认 510 和 511 使用。此例只说明这两个版本已验证。
-
-先核对目标工程内嵌源码与已有改动。对原样导入且没有后续重叠修改的工程，可检查原补丁反向应用、反向后的文件集合与目标源码，确认后复编。若工程又加入其它 Skill，须保留它们的绑定。遇到差异先对比解决，不能直接删除共享文件或强制覆盖。撤回源码不会自动卸载应用或清除对话。
+For upgrades and removal, compare the original host, previous changes and live project. Preserve unrelated work. Check native registration, resources and dependencies in the final tree even if they were unchanged in the incoming patch. Resolve overlapping behavior before using the [build and verification tools](../DEVELOPMENT.md).

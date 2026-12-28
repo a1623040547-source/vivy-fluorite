@@ -1,7 +1,14 @@
-# 萤石 / Fluorite
+# Fluorite visual language
 
-深蓝舞台承载日常输入，瓷白切面指示操作对象。侧脸只出现在空白会话，第一条消息让位给正文。舞台声线只在触碰时响应一次，人物静帧不做动画。系统授权、文件选择、Web 内容由各自环境绘制。图形系统见 identity，路径与边界见 tasks/product.md。
+The dark stage keeps reading and input in focus. Porcelain facets identify actions, with cyan lines connecting navigation surfaces. Remove the portrait when reviewing contrast and hierarchy. The controls should remain recognizable on their own.
 
-本项目为非官方、非商业同人创作，与动画官方无隶属关系。肖像由图像生成工具按本次创意生成，未截取动画画面。参考 [Vivy 官网](https://vivy-portal.com/)。不含音频、原曲或歌词。相关权利说明见 [NOTICE](../NOTICE.md)。
+| Surface | Behavior |
+| --- | --- |
+| Launch and empty chat | Keep the crystal V aligned during startup. Preserve input space when the keyboard opens. |
+| Conversation | Keep text legible on dark and light surfaces. Remove the portrait on the first message. Use one light response per touch. |
+| Navigation | Indicate the active conversation with shape as well as color. Dim only the surface behind the drawer. |
+| Skills | Preserve each Skill’s own graphics and interactions. Keep the light demonstration inside Fluorite. |
 
-单一运行资源为 overlay 下的 fluorite.webp（848×1060）。在 Creator 的二进制图像支持落地后，直接沿用 Android 原生 drawable，移除了 1.2 试验中的 XML 分块。新稿人工审图后更新 portrait.sha256。制包检查体积、摘要与导入还原字节。用屏幕阅读器、窄屏、恢复中断及真实任务复核效果。
+The still image is a generated 848 × 1060 portrait, not an animation frame. Review replacement art before updating `portrait.sha256`. Packaging checks the digest and size of `overlay/android/app/res/drawable-nodpi/fluorite.webp`. No audio is included.
+
+[Identity assets](identity/README.md) · [Artwork rights](../NOTICE.md)

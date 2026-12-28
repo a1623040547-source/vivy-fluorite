@@ -1,68 +1,21 @@
-# 1.5.1 · 宿主源码适配
+# Verification
 
-Vivy 275d222，保留会话分载、工程切换、独立应用入口及原生 Skill 路由。以 601 为基线，隔离构建与补丁预期的 316 项源码逐项一致。Android 模拟器覆盖安装后复核原会话、侧栏、工作空间、技能列表和已安装版本。该过程使用测试装置安装，不代表已通过模型自动导入或真机自更新。
+Use the [reproduction commands](../DEVELOPMENT.md) and [interaction checks](product.md). Compare the full embedded source set, including binary assets and bindings. Also verify the signing identity, installed version, retained conversation and cancellation behavior.
 
-旧基线不直接套用新版补丁。若已安装其他版本，核对实际历史与本地修改后再合并。
+## Current package
 
-## 1.5.0 · 正式 521 安装和撤回
+Fluorite 1.5.1 on Vivy `275d222` matched all 316 expected source entries. The emulator check covered installation, chat restoration, drawer, workspace, Skills and edition. Installation used test tooling. Autonomous import and physical-device self-update remain unverified for this combination.
 
-2026-12-28，Android 17 隔离模拟器。仅起始 521 由测试装置安装。以下更新均通过 Vivy 内部调用、自动点击 Android 系统确认，结束时关闭该模拟器的来源权限。
+## Regression references
 
-|阶段|已安装 APK 的 SHA-256|内嵌源码|
-|---|---|---|
-|正式 521 下载件|031afd6598aad69688f1aa09e73a2fc8cedbc30e9eec33f736c9e592e9743b4c|266 项|
-|Creator 导入 1.5.0，本地 522|50e94615127a42a57d288c6411dd97379f71a69a8d6b4196d842c5a77cdca6d5|274 项，逐项符合导入文件|
-|受控模型在会话中反向应用原文件，本地 523|26c7a5110e35ae5542c8a61900398741c85f36857a536df65342124bccc6b625|266 项，与起点逐字节相同|
+An isolated Android 17 emulator ran an install and rollback of 1.5.0. Creator imported the package and a controlled model reversed it. Automation accepted system prompts. The restored source matched the original byte for byte. APK bytes differ across builds.
 
-导入文件 157320 字节，SHA-256 为 064828711d850b732d23b88e0c98cdf1aa041ce31bd6f2c9a13b09de9cf79d77。撤回后会话收到已安装且验证通过的回执。另对 521 内嵌源码离线验证，叠加此前真实导入的资料 Skill 后，1.4.5 → 1.5.0 → 撤回保留了原有 269 项。此项不代表手机 Git 分支切换已实测。
+| Build | Source entries | APK SHA-256 |
+| --- | ---: | --- |
+| 521 base | 266 | `031afd6598aad69688f1aa09e73a2fc8cedbc30e9eec33f736c9e592e9743b4c` |
+| 522 themed | 274 | `50e94615127a42a57d288c6411dd97379f71a69a8d6b4196d842c5a77cdca6d5` |
+| 523 restored | 266 | `26c7a5110e35ae5542c8a61900398741c85f36857a536df65342124bccc6b625` |
 
-# 1.5.0 · 同一台模拟器上的连续更新
+The 1.5.0 patch SHA-256 was `064828711d850b732d23b88e0c98cdf1aa041ce31bd6f2c9a13b09de9cf79d77`. Source discovery at `f19e3d1` used a test bridge. The screenshot review confirmed distinct copy receipts, not clipboard contents or execution.
 
-2026-12-27 至 28 日。以下 512–515 均为默认 511 在手机上逐次自编译的版本号，与官方同号构建不同。
-
-1. 撤回 1.4.5 后，513 的 Creator 通过公开仓库 anthropics/skills 的 719bc4d770751e89b8937629f83a2f87bcdef070 找到 19 项。选取 brand-guidelines，系统确认更新至 514。新增索引、描述与 2235 字节原文，未执行远程脚本。
-2. 514 用 Creator 选择本地 1.5.0 文件。核对变更并通过系统确认后得到 515，140119128 字节，SHA-256 `6841dd863e4e7d239fbaf680552c62bb058e99146987f1001549d43c9650b97c`。269 项变为 276 项，与预期逐项一致，包括先前导入的文档。来源权限已关闭。
-3. 受控模型调用 edition，实际回执显示已装 1.5.0、运行 515、工程可见。切换对话预览及三项复制操作可见反馈。未验证系统剪贴板内容、真实云模型自主处理这些请求或真机性能。
-
-## 1.4.5 · 手机端实测
-
-2026-12-27，API 37、arm64-v8a、4 KiB。VivyVault 只读隔离模拟器，输入由自动化点击。初始默认 510 和更新 511 由测试装置安装。之后的安装均由 Vivy 唤起 Android，点击系统 Update。没有向服务器上传任何派生包。
-
-## 文件导入与恢复
-
-| 实际动作 | 可复核结果 |
-|---|---|
-| 默认 511，新空会话，Creator 选取文件，取消 | 返回文件选择页面，能再次选择。 |
-| 重新选择，通过信任提示，允许该隔离应用作为安装来源，在系统确认框取消 | 仍是 511，下方提示安装停止和草稿已存。上方构建计时持续，同会话提交会被已有草稿阻止，已交给宿主处理。 |
-| 另开空会话，重选原文件，确认系统更新 | 512 以同一包名和开发证书覆盖。原会话显示已安装且检查通过。直接提取安装包，273 项内嵌源码全部与默认 511 叠加原补丁一致。 |
-| 新会话附原文件，受控模型驱动真实工作区及 install_update | 校验原文件摘要，检查反向应用，撤回、检查正向可用，在手机上复编并通过 Android 确认更新。513 回执为 verified，首次安装时间不变。266 项源码与默认 511 逐项相同。 |
-
-撤回测试限定在只引入这一份差异的隔离样本。不能假定存在后续修改时仍可直接反向操作。实测使用受控模型，未验证真实云模型自主判断、真实手机、所有会话数据完整性或全量页面体验。
-
-## 工程核查
-
-- 通过 tools/check_embedded.py 的 --restored 核对。以仍有主题的 512 冒充撤回版时比较失败。
-- 默认 511 的 SHA-256 为 020b33d95adf1afed5a77e6256102b182e2dc3e8b37f11aa777e327090286c55。
-- 系统确认安装的 512 为 4658b7ac48855c26f0fe5892f946a82ecb1a01ac68401e538f9cd27dcad2a22b。
-- 系统确认安装的 513 为 09f82e5f8b3156f762cb584d1926119dd64e7e7333b1475064acd5b412ad8fa7。内嵌源码一致，版本号与 APK 字节不同。
-- 此前另存导出与辅助覆盖的同号 512 为独立对照，见体验审查。增量实验以默认 510 为底，先编译 1.4.4，再处理 4495 字节的 1.4.5 更新，273 项源码与默认 510 加完整 1.4.5 相同。
-
-## 2026-12-28 · 对话内先检查再安装
-
-隔离模拟器，选同一份 1.4.5 附件（SHA-256 `55c7c4a3fcb971dc700f44323024201a2909acba07ffb98fb68398bb614ae560`）。模型回放只指定工具和参数。实际工作区、Git、检查、编译、签名、Android 来源授权及系统确认均在设备执行。
-
-|同一请求阶段|正式 511|签名候选 519|
-|---|---|---|
-|应用差异、check_build|成功，检查模式|成功，检查模式|
-|install_update|再次编译后仍为未签名，6 分 13 秒结束|系统询问是否更新，确认后安装 520，原会话显示用时 2 分 57 秒|
-|冷启动|后续同会话只读命令看不到主题，不能确定丢失时点|原会话保留，未重复调用|
-
-519 测试包摘要 `b43e2939cfe7330dfcc7410ebd9d721c909564b779538c25ed65e65da43bcb5f`。自动化点击系统更新后，原会话收到 verified，设备提取的本地 520（140119128 字节）与安装回执同摘要 `8b66f698d3910e2763df1828514d7897d464298874c3627d9f400088dd524183`，273 项全部匹配。来源权限已关闭。宿主组另一实例取消后显示草稿已保存，重启保留 Resume。这不证明取消后一定免重编译。
-
-从该 520 的嵌入源码离线生成撤回差异，恢复到 519 全部 266 项。另生成 12254 字节增量升级 1.5.0，与干净 519 直接应用 1.5.0 的 274 项完全相同。此项只核实源码，未在 519 上实装增量。各轮并行负载不同，耗时不可用作性能对比。
-
-## 2026-12-28 · 仓库来源核验
-
-- 桌面用主项目的 SkillRepository 读取真实 GitHub 仓库地址。现有 gh 会话仅作为读取适配器。8 次读取解析至 f19e3d1，发现 fluorite 1.5.0，27 个文件变更，发行文件摘要与 521 实测一致。
-- 主项目隔离测试包 532 的单条输入为仓库 URL。受控模型选择 Creator 工具，GitHub 读取由测试桥接提供。复核更新后的本地 533，270 → 278 项内嵌源码均与预期相符。使用 535.1 的本地 HTTP 规范发现测试复核相同产物，拒绝重复 ID、不同 hostApi 和篡改过的规范响应。
-- 上述结果不证明正式手机端可直接读取私有仓库、匿名发现或真实模型自动决定安装。实际接入依赖目标版本、仓库读取授权和用户的更新确认。
+For the independent 1.4.5 checks, composition tests and original receipts, see the [archived evidence at afa5ff1](https://github.com/a1623040547-source/vivy-fluorite/tree/afa5ff1e0e75e2a987f7ad84dd90b2e3dbb7e571/tasks).
