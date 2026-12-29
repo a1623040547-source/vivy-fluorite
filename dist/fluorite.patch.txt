@@ -80,7 +80,7 @@ index 9162e427c1f7..cadeb56d2e41 100644
              surfaceVariant = ink.copy(alpha = .045f), outline = ink.copy(alpha = .26f),
              outlineVariant = ink.copy(alpha = .09f)
 diff --git a/android/app/AttachmentCards.kt b/android/app/AttachmentCards.kt
-index 4508e096aa3f..94b9bb7117ee 100644
+index 4508e096aa3f..c350c75ebf2a 100644
 --- a/android/app/AttachmentCards.kt
 +++ b/android/app/AttachmentCards.kt
 @@ -171,5 +171,5 @@ private fun CardContent(card: Attachments.Card, ink: Color, draft: Boolean, zh:
@@ -90,6 +90,13 @@ index 4508e096aa3f..94b9bb7117ee 100644
 +            .clip(shape).background(if(draft)Color.Transparent else Color(0xff1b3452)).then(click)
              .padding(start = 10.dp, end = 10.dp),
              verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+@@ -234,5 +234,5 @@ internal fun RoomAttachmentButton(port:RoomPort,roomId:String,zh:Boolean,enabled
+         IconButton({open=true},enabled=ready,modifier=Modifier.semantics {
+             contentDescription=if(zh)"添加附件" else "Add attachments"
+-        }) { Glyph("add",if(ready)ink else ink.copy(alpha=.4f),Modifier.size(20.dp)) }
++        }) { Glyph("add",Color(0xff536989).copy(alpha=if(ready)1f else .4f),Modifier.size(20.dp)) }
+         ActionMenu(open && ready,{open=false},MaterialTheme.colorScheme.surface,200) {
+             for(photo in listOf(true,false)) DropdownMenuItem(
 diff --git a/android/app/FluoriteStage.kt b/android/app/FluoriteStage.kt
 new file mode 100644
 index 000000000000..2aa187bbfb2a
