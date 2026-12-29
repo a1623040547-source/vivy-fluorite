@@ -846,7 +846,7 @@ diff --git a/android/app/SideRoom.kt b/android/app/SideRoom.kt
          return withContext(Dispatchers.IO){runCatching{RoomShares.finish(host,scope(roomId),id,discard)}.getOrDefault(false)}
      }
 -    @Composable fun AssistantReply(text:String) { AssistantMessage(text,screen.spec) }
-+    @Composable fun AssistantReply(text:String) { AssistantMessage(text,screen.spec,lightSurface=true) }
++    @Composable fun AssistantReply(text:String) { AssistantMessage(text,screen.spec,lightSurface=room=="matsumoto") }
      val conversation by lazy { RoomConversation(host,this) }
      // User gesture only. Readiness never implies consent to send a draft.
 diff --git a/android/features/AssistantMessage.kt b/android/features/AssistantMessage.kt

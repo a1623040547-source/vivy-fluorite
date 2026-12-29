@@ -414,14 +414,14 @@ index 9aa4dbeba0c1..0d7ec7db3cbd 100644
              AnchoredMenu(options, { options = false }) {
                  DisposableEffect(chat.id) {
 diff --git a/android/app/SideRoom.kt b/android/app/SideRoom.kt
-index d4a7a2e5a3fa..fc3bd31af6c8 100644
+index d4a7a2e5a3fa..15f67e3eff5c 100644
 --- a/android/app/SideRoom.kt
 +++ b/android/app/SideRoom.kt
 @@ -48,5 +48,5 @@ internal class RoomPort(private val screen: ChatScreen, private val room:String)
          return withContext(Dispatchers.IO){runCatching{RoomShares.finish(host,scope(roomId),id,discard)}.getOrDefault(false)}
      }
 -    @Composable fun AssistantReply(text:String) { AssistantMessage(text,screen.spec) }
-+    @Composable fun AssistantReply(text:String) { AssistantMessage(text,screen.spec,lightSurface=true) }
++    @Composable fun AssistantReply(text:String) { AssistantMessage(text,screen.spec,lightSurface=room=="matsumoto") }
      val conversation by lazy { RoomConversation(host,this) }
      // User gesture only. Readiness never implies consent to send a draft.
 diff --git a/android/app/WorkspacePanel.kt b/android/app/WorkspacePanel.kt
