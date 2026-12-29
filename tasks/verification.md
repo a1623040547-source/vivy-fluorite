@@ -2,7 +2,11 @@
 
 Use the [reproduction commands](../DEVELOPMENT.md) and [interaction checks](product.md). Compare the full embedded source set, including binary assets and bindings. Also verify the signing identity, installed version, retained conversation and cancellation behavior.
 
-## Current package
+## Adaptation for Vivy 14b626c
+
+The 1.0.0 source package keeps the existing artwork and adopts the host’s current navigation, chat hierarchy, media viewer and Skill actions. The isolated desktop Release Kotlin and Java compilation passed with both pinned host modules. Package checks and offline adaptation tests include a populated project binding and removal. The older emulator results below do not verify the current layout or installation. Check these on device before distribution.
+
+## Earlier package
 
 Fluorite 1.5.1 on Vivy `275d222` matched all 316 expected source entries. The emulator check covered installation, chat restoration, drawer, workspace, Skills and edition. Installation used test tooling. Autonomous import and physical-device self-update remain unverified for this combination.
 

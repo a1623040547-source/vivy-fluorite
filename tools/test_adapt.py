@@ -7,6 +7,13 @@ patch=(root/'dist/fluorite.patch.txt').read_bytes()
 def apply(src,delta):
     with tempfile.TemporaryDirectory() as tmp:return edition(Path(tmp)/'tree',src,delta)
 class Adapting(unittest.TestCase):
+    def test_seeded_base(self):
+        seeded={**base,BIND:b'{"existing":"1.0.0"}'}
+        themed=apply(seeded,patch)
+        self.assertEqual(json.loads(themed[BIND]),{'existing':'1.0.0','fluorite':'1.0.0'})
+        self.assertEqual(apply(themed,adapt(seeded,themed,patch,None)),seeded)
+        with self.assertRaisesRegex(ValueError,'existing Fluorite binding'):
+            apply(themed,patch)
     def test_another_binding_survives_both_ways(self):
         live={**base,BIND:b'{"companion":"2.0"}\n'}
         live['application/skills/companion/skill.json']=b'{"id":"companion"}'

@@ -1,53 +1,42 @@
 diff --git a/android/app/AppPages.kt b/android/app/AppPages.kt
-index 3b6dc9e..f465844 100644
+index 9162e427c1f7..cadeb56d2e41 100644
 --- a/android/app/AppPages.kt
 +++ b/android/app/AppPages.kt
-@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
- import androidx.compose.runtime.setValue
+@@ -8,4 +8,5 @@ import androidx.compose.runtime.setValue
  import kotlinx.coroutines.CancellationException
  import androidx.compose.foundation.layout.*
 +import androidx.compose.foundation.background
  import androidx.compose.foundation.rememberScrollState
  import androidx.compose.foundation.verticalScroll
- import androidx.compose.material3.*
-@@ -58,6 +59,7 @@ internal class AppPages(private val host: Main) {
-                             settle()
+@@ -67,4 +68,5 @@ internal class AppPages(private val host: Main) {
                              reveal(page)
                              view.translationX = direction(view) * event.progress * .65f
 +                            view.alpha = 1f - event.progress * .58f
                          }
                      }
-                     page.back()
-@@ -68,7 +70,8 @@ internal class AppPages(private val host: Main) {
-             }
-             PageContent(page, title, scroll, action, content)
+@@ -77,5 +79,6 @@ internal class AppPages(private val host: Main) {
+             PageContent(page, title, scroll && !paged, paged, action, content)
          }
 -        view.translationX = direction(view)
 +        view.translationX = direction(view) * .35f
 +        view.alpha = 0f
          host.frame.addView(view, -1, -1)
          enter(page)
-     }
-@@ -84,7 +87,7 @@ internal class AppPages(private val host: Main) {
-     }
+@@ -93,5 +96,5 @@ internal class AppPages(private val host: Main) {
  
      private fun enter(page: AppPage) {
 -        page.view.animate().translationX(0f).setDuration(260)
 +        page.view.animate().translationX(0f).alpha(1f).setDuration(265)
              .setInterpolator(android.view.animation.DecelerateInterpolator())
-             .withEndAction { if (current(page)) behind(page)?.visibility = View.INVISIBLE }
-             .start()
-@@ -119,7 +122,7 @@ internal class AppPages(private val host: Main) {
-         (stack.lastOrNull()?.view ?: host.live?.view)?.visibility = View.VISIBLE
+             .withEndAction {
+@@ -136,5 +139,5 @@ internal class AppPages(private val host: Main) {
          departing = top
          if (!animate || !top.view.isLaidOut) settle()
 -        else top.view.animate().translationX(direction(top.view)).setDuration(220)
 +        else top.view.animate().translationX(direction(top.view)*.68f).alpha(0f).setDuration(205)
              .setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
              .withEndAction { if (departing === top) settle() }.start()
-     }
-@@ -145,10 +148,11 @@ internal class AppPages(private val host: Main) {
-                             action: (@Composable (AppPage) -> Unit)?,
+@@ -162,8 +165,9 @@ internal class AppPages(private val host: Main) {
                              content: @Composable ColumnScope.(AppPage) -> Unit) {
          val style = DialogStyle.current(host)
 -        val ink = Color(style.ink)
@@ -59,21 +48,17 @@ index 3b6dc9e..f465844 100644
 +                FluoriteStage(Modifier.fillMaxSize())
                  Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
                      Box(Modifier.widthIn(max = 680.dp).fillMaxWidth().heightIn(min = 60.dp)) {
-                         IconButton(page::back, Modifier.align(Alignment.CenterStart).padding(start = 6.dp)
-@@ -157,9 +161,10 @@ internal class AppPages(private val host: Main) {
-                         }
-                         if (action != null) Box(Modifier.align(Alignment.CenterEnd)) { action(page) }
-                         Text(title, Modifier.align(Alignment.Center).padding(horizontal = 58.dp)
+@@ -177,7 +181,8 @@ internal class AppPages(private val host: Main) {
+                             custom()
+                         } else Text(title, Modifier.align(Alignment.Center).padding(horizontal = 58.dp)
 -                            .semantics { heading() }, fontSize = 19.sp, fontWeight = FontWeight.SemiBold,
 +                            .semantics { heading() }, letterSpacing = (-.24).sp, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
                              maxLines = 1, overflow = TextOverflow.Ellipsis)
                      }
 +                    Box(Modifier.fillMaxWidth().height(1.dp).then(Modifier.background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent,Color(0x404daeff),Color(0x607adbff),Color.Transparent)))))
-                     Column(Modifier.weight(1f).widthIn(max = 680.dp).fillMaxWidth()
-                         .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                         .padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 24.dp),
-@@ -186,9 +191,13 @@ internal fun pageScheme(text:Int,surface:Int,accent:Int):ColorScheme {
-     val ink=Color(text)
+                     // Tab panes own their insets. The viewport still respects safe drawing and tablet width.
+                     val inset = if (paged) 0.dp else PageGutter
+@@ -213,7 +218,11 @@ internal fun pageScheme(text:Int,surface:Int,accent:Int):ColorScheme {
      val paper=Color(surface)
      val muted=ink.copy(alpha=.64f)
 -    return lightColorScheme(
@@ -87,48 +72,40 @@ index 3b6dc9e..f465844 100644
 +            primary = Color(accent), onPrimary = paper, secondary = Color(0xff94d4f5), error = Color(0xffffa6ae), surfaceContainer = Color(0xff172941), primaryContainer = Color(0xff1f4765), onSurfaceVariant = muted,
              surfaceVariant = ink.copy(alpha = .045f), outline = ink.copy(alpha = .26f),
              outlineVariant = ink.copy(alpha = .09f)
-         )
 diff --git a/android/app/AttachmentCards.kt b/android/app/AttachmentCards.kt
-index d1140e2..f53ad1d 100644
+index 4508e096aa3f..94b9bb7117ee 100644
 --- a/android/app/AttachmentCards.kt
 +++ b/android/app/AttachmentCards.kt
-@@ -106,7 +106,7 @@ private fun CardContent(card: Attachments.Card, ink: Color, draft: Boolean, zh:
-             contentScale = ContentScale.Crop)
+@@ -171,5 +171,5 @@ private fun CardContent(card: Attachments.Card, ink: Color, draft: Boolean, zh:
      } else {
          Row(Modifier.width(if (draft) 185.dp else 232.dp).height(56.dp)
 -            .clip(shape).background(if(draft)Color.Transparent else Color(0xfff4f5f6)).then(click)
 +            .clip(shape).background(if(draft)Color.Transparent else Color(0xff1b3452)).then(click)
              .padding(start = 10.dp, end = 10.dp),
              verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
 diff --git a/android/app/PreviewCard.kt b/android/app/PreviewCard.kt
-index 8a129c7..a2b5e6a 100644
+index 8a129c769853..a2b5e6acb74f 100644
 --- a/android/app/PreviewCard.kt
 +++ b/android/app/PreviewCard.kt
-@@ -83,7 +83,7 @@ internal fun PreviewCard(screen: ChatScreen, card: JSONObject, zh: Boolean) {
-                     color = ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+@@ -84,5 +84,5 @@ internal fun PreviewCard(screen: ChatScreen, card: JSONObject, zh: Boolean) {
                  Text(stateLabel(state, zh), fontSize = 13.sp, lineHeight = 19.sp,
                      color = when (state) {
 -                        "Conflict", "Failed" -> Color(0xffaf312c)
 +                        "Conflict", "Failed" -> Color(0xffff9daf)
                          else -> ink.copy(alpha = .64f)
                      })
-             }
-@@ -109,7 +109,7 @@ internal fun PreviewCard(screen: ChatScreen, card: JSONObject, zh: Boolean) {
-                         Text(label, Modifier
+@@ -110,5 +110,5 @@ internal fun PreviewCard(screen: ChatScreen, card: JSONObject, zh: Boolean) {
                              .padding(horizontal = 14.dp, vertical = 9.dp),
                              fontSize = 14.sp, fontWeight = FontWeight.Medium, lineHeight = 19.sp,
 -                            color = if(!interactive)Color(0xff666b72) else if(primary)Color.White else ink)
 +                            color = if(!interactive)Color(0xff666b72) else if(primary)Color(screen.spec.paper) else ink)
                      }
                  }
-                 if (open) action(label, "open", true)
 diff --git a/android/app/ScreenSpec.kt b/android/app/ScreenSpec.kt
-index e409784..01a1ac2 100644
+index e409784eebf4..01a1ac2213b9 100644
 --- a/android/app/ScreenSpec.kt
 +++ b/android/app/ScreenSpec.kt
-@@ -37,10 +37,15 @@ internal class ScreenSpec(source: JSONObject) {
-     val title = data.label("title", 24)
+@@ -38,8 +38,13 @@ internal class ScreenSpec(source: JSONObject) {
      val welcome = data.label("welcome", 100)
      val placeholder = data.label("placeholder")
 -    val paper = color("paper")
@@ -146,9 +123,7 @@ index e409784..01a1ac2 100644
 +    val bubble = androidx.core.graphics.ColorUtils.blendARGB(midnight, pigment, .38f)
      val body = size("bodySize", 14..22)
      val radius = size("radius", 4..32)
-     val gutter = size("gutter", 12..32)
-@@ -139,9 +144,9 @@ internal class ScreenSpec(source: JSONObject) {
-         val keys = setOf("schema","title","welcome","placeholder","paper","ink","accent","bubble",
+@@ -140,7 +145,7 @@ internal class ScreenSpec(source: JSONObject) {
              "bodySize","gutter","radius","spacing","header","panels","components") + roots.keys
          require(data.get("schema") == 1 && data.length() == keys.size) { "Unknown screen field or schema" }
 -        require(Color.luminance(paper) >= .75 && Color.luminance(bubble) >= .6 &&
@@ -159,21 +134,17 @@ index e409784..01a1ac2 100644
 +            contrast(ice, midnight) >= 4.5 && contrast(ink, bubble) >= 4.5) { "Use light surfaces and contrasting ink and accent" }
          require(header.size == 3 && header.toSet() == setOf("sidebar","title","new")) { "Keep all header controls" }
          require(home.count { it == "welcome" } <= 1) { "Duplicate welcome" }
-         val ids = components.map { it.id } + panels.map { it.id }
 diff --git a/android/app/SessionMenu.kt b/android/app/SessionMenu.kt
-index 9544ac0..6eb3b30 100644
+index 9aa4dbeba0c1..0d7ec7db3cbd 100644
 --- a/android/app/SessionMenu.kt
 +++ b/android/app/SessionMenu.kt
-@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
- import androidx.compose.foundation.lazy.rememberLazyListState
+@@ -12,5 +12,4 @@ import androidx.compose.foundation.lazy.rememberLazyListState
  import androidx.compose.foundation.lazy.LazyListState
  import androidx.compose.foundation.shape.CircleShape
 -import androidx.compose.foundation.shape.RoundedCornerShape
  import androidx.compose.foundation.text.BasicTextField
  import androidx.compose.foundation.text.KeyboardActions
- import androidx.compose.foundation.text.KeyboardOptions
-@@ -22,8 +21,8 @@ import androidx.compose.ui.Modifier
- import androidx.compose.ui.draw.clip
+@@ -23,6 +22,6 @@ import androidx.compose.ui.draw.clip
  import androidx.compose.ui.draw.drawBehind
  import androidx.compose.ui.geometry.Offset
 -import androidx.compose.ui.graphics.StrokeCap
@@ -181,9 +152,7 @@ index 9544ac0..6eb3b30 100644
 +import androidx.compose.ui.graphics.Brush
  import androidx.compose.ui.graphics.Color
  import androidx.compose.ui.graphics.SolidColor
- import androidx.compose.ui.layout.onSizeChanged
-@@ -124,17 +123,24 @@ internal fun ChatNavigation(
-         ModalNavigationDrawer(
+@@ -137,15 +136,22 @@ internal fun ChatNavigation(
              drawerState = drawer,
              gesturesEnabled = !panelOpen,
 -            scrimColor = Color(0xff10141a).copy(alpha = .24f),
@@ -201,20 +170,18 @@ index 9544ac0..6eb3b30 100644
 +                    drawerContentColor = Color(0xfff3f9ff),
 +                    windowInsets = WindowInsets(0,0,0,0)
                  ) {
--                    if (showing) ChatList(s, history, directory, ::dismiss) { openSkillLibrary(s) }
+-                    if (showing) ChatList(s, history, directory, ::dismiss, ::visit)
 +                    Box(Modifier.fillMaxSize()) {
 +                        FluoriteStage(Modifier.matchParentSize())
 +                        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
 +                            listOf(Color(0xc80c1c34),Color(0x9e0c1c34),Color(0x100c1c34)))))
 +                        if (showing) Box(Modifier.safeDrawingPadding()) {
-+                            ChatList(s, history, directory, ::dismiss) { openSkillLibrary(s) }
++                            ChatList(s, history, directory, ::dismiss, ::visit)
 +                        }
 +                    }
                  }
              }
-         ) {
-@@ -151,10 +157,30 @@ internal fun ChatNavigation(
-     }
+@@ -164,8 +170,28 @@ internal fun ChatNavigation(
  }
  
 +internal val fluoriteNavInk = Color(0xff10223c)
@@ -238,34 +205,28 @@ index 9544ac0..6eb3b30 100644
 +}
 +
  @Composable
- private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDirectory, dismiss: (() -> Unit) -> Unit, skills: () -> Unit) {
+ private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDirectory, dismiss: (() -> Unit) -> Unit, visit: (() -> Unit) -> Unit) {
      val zh = LocalConfiguration.current.locales[0].language == "zh"
 -    val ink = Color(s.spec.ink)
 +    val ink = Color(0xfff4f9ff)
      val muted = ink.copy(alpha = .69f)
      val sessions = s.host.sessions
-     val scope=rememberCoroutineScope()
-@@ -183,7 +209,7 @@ private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDire
-         }
+@@ -198,5 +224,5 @@ private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDire
      }
  
 -    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
 +    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
          Row(Modifier.fillMaxWidth().padding(start=3.dp,top=10.dp,bottom=4.dp),
              verticalAlignment = Alignment.CenterVertically) {
-             Box(Modifier.weight(1f)) {
-@@ -220,8 +246,7 @@ private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDire
-             }
+@@ -236,6 +262,5 @@ private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDire
              for ((period, chats) in groups) {
                  item(key = "section-$period") {
 -                    Text(period, Modifier.padding(start = 12.dp, top = 16.dp, bottom = 6.dp),
 -                        color = muted, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
 +                    FluoriteSectionLabel(period, Modifier.padding(start=5.dp, top=18.dp, bottom=8.dp))
                  }
-                 items(chats.size, key = { chats[it].id }) { index ->
-                     sessions.observe() // Live status changes do not require replacing immutable headers.
-@@ -253,13 +278,17 @@ private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDire
-         Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically,
+                 items(chats.size, key = { chats[it].rowKey }) { index ->
+@@ -272,11 +297,15 @@ private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDire
              horizontalArrangement=Arrangement.SpaceBetween) {
              @Composable fun destination(icon:String,label:String,click:()->Unit){
 -                val concise=LocalDensity.current.fontScale>1.25f
@@ -286,18 +247,14 @@ index 9544ac0..6eb3b30 100644
 +                    if(!concise)Text(label,fontSize=15.sp,fontWeight=FontWeight.SemiBold,color=tint)
                  }
              }
-             destination("connection",if(zh)"模型连接" else "Connection"){ dismiss { s.click("connection") } }
-@@ -303,7 +332,7 @@ private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDire
-             text = {
+@@ -322,5 +351,5 @@ private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDire
                  OutlinedTextField(
                      value = name, onValueChange = { if (it.codePointCount(0, it.length) <= 60) name = it },
 -                    modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(16.dp),
 +                    modifier = Modifier.fillMaxWidth(), singleLine = true, shape = FluoriteCut,
                      label = { Text(if (zh) "会话名称" else "Chat title") },
                      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                     keyboardActions = KeyboardActions(onDone = { save() })
-@@ -335,10 +364,12 @@ private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDire
- @Composable
+@@ -354,8 +383,10 @@ private fun ChatList(s: ChatScreen, browsing: LazyListState, directory: ChatDire
  internal fun SearchBox(zh: Boolean, query: String, ink: Color, label: String, onChange: (String) -> Unit) {
      val focus = LocalFocusManager.current
 -    val muted = ink.copy(alpha = .55f)
@@ -310,21 +267,17 @@ index 9544ac0..6eb3b30 100644
 +        }
              .semantics { contentDescription = label },
          singleLine = true, cursorBrush = SolidColor(ink), textStyle = TextStyle(color = ink, fontSize = 16.sp),
-         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-@@ -361,7 +392,7 @@ internal fun SearchBox(zh: Boolean, query: String, ink: Color, label: String, on
- 
+@@ -380,5 +411,5 @@ internal fun SearchBox(zh: Boolean, query: String, ink: Color, label: String, on
  @Composable
- private fun MenuRow(icon: String, text: String, ink: Color, onClick: () -> Unit) {
+ private fun MenuRow(icon: String?, text: String, ink: Color, artwork: String? = null, onClick: () -> Unit) {
 -    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
 +    Row(Modifier.fillMaxWidth().clip(FluoriteCut)
          .clickable(role = Role.Button, onClick = onClick)
          .heightIn(min = 48.dp).padding(horizontal = 12.dp),
-         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-@@ -378,14 +409,9 @@ private fun ChatItem(
- ) {
-     val status = listOf(chat.subtitle(zh),chat.excerpt).filter { it.isNotEmpty() }.joinToString(" · ")
+@@ -403,12 +434,8 @@ private fun ChatItem(
      var options by remember(chat.id) { mutableStateOf(false) }
--    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
+     val indent = (chat.depth.coerceAtMost(3)*10).dp
+-    Row(Modifier.fillMaxWidth().padding(start=indent).clip(RoundedCornerShape(15.dp))
 -        .background(if (current) Color(0xffeceff2) else Color.Transparent)
 -        .drawBehind {
 -            if(current){
@@ -333,40 +286,50 @@ index 9544ac0..6eb3b30 100644
 -            }
 -        }
 +    val foreground = if (current) fluoriteNavInk else ink
-+    Row((if(current) Modifier.porcelainSelection() else Modifier.clip(FluoriteCut))
++    Row(Modifier.fillMaxWidth().padding(start=indent)
++        .then(if(current) Modifier.porcelainSelection() else Modifier.clip(FluoriteCut))
 +        .heightIn(min=60.dp)
          .semantics {
              selected = current
-             contentDescription = chat.title
-@@ -394,18 +420,18 @@ private fun ChatItem(
-         .clickable(role = Role.Button, onClick = onOpen)
-         .padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+@@ -421,20 +448,20 @@ private fun ChatItem(
+             contentDescription = if(zh) (if(chat.expanded)"收起子会话" else "展开子会话") + "，"+chat.title
+                 else (if(chat.expanded)"Collapse child chats for " else "Expand child chats for ")+chat.title
+-        }) { Glyph("arrow",ink.copy(alpha=.72f),Modifier.size(16.dp).disclosureRotation(chat.expanded)) }
++        }) { Glyph("arrow",foreground.copy(alpha=.72f),Modifier.size(16.dp).disclosureRotation(chat.expanded)) }
+         else if(chat.depth>0) IconButton(onParent,Modifier.semantics {
+             contentDescription=(if(zh)"返回上级会话，" else "Open parent, ")+chat.parentTitle
+-        }) { Glyph("prev",ink.copy(alpha=.6f),Modifier.size(16.dp)) }
++        }) { Glyph("prev",foreground.copy(alpha=.6f),Modifier.size(16.dp)) }
          Column(Modifier.weight(1f).padding(vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
--            Text(chat.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp,
-+            Text(chat.title, color=foreground, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp,
-                 fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal)
+             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+-                Text(chat.title, modifier = Modifier.weight(1f).alignByBaseline(), maxLines = 1,
++                Text(chat.title, color=foreground, modifier = Modifier.weight(1f).alignByBaseline(), maxLines = 1,
+                     overflow = TextOverflow.Ellipsis, fontSize = 16.sp,
+                     fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal)
+                 if (chat.clock.isNotEmpty()) Text(chat.clock, modifier = Modifier.alignByBaseline(),
+-                    color = ink.copy(alpha = .68f), fontSize = 12.sp, maxLines = 1, softWrap = false)
++                    color = foreground.copy(alpha = .78f), fontSize = 12.sp, maxLines = 1, softWrap = false)
+             }
              if (status.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically,
                  horizontalArrangement = Arrangement.spacedBy(6.dp)) {
 -                if (chat.status == "Running") Box(Modifier.size(6.dp).background(Color(0xff245db3), CircleShape))
--                Text(status, color = ink.copy(alpha = .68f), fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+-                Text(status, color = ink.copy(alpha = .68f), fontSize = 13.sp, lineHeight = 18.sp,
 +                if (chat.status == "Running") Box(Modifier.size(6.dp).background(if(current) Color(0xff13618a) else Color(0xff8de8ff), CircleShape))
-+                Text(status, color = foreground.copy(alpha = .78f), fontSize = 13.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
++                Text(status, color = foreground.copy(alpha = .78f), fontSize = 13.sp, lineHeight = 18.sp,
+                     maxLines = 1, overflow = if (chat.distinction.isBlank()) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis)
              }
-         }
-         Box {
+@@ -443,5 +470,5 @@ private fun ChatItem(
              IconButton({ options = true }, Modifier.semantics {
                  contentDescription = if (zh) "更多选项，${chat.title}" else "More options for ${chat.title}"
 -            }) { Glyph("options", ink.copy(alpha = .69f), Modifier.size(19.dp)) }
 +            }) { Glyph("options", foreground.copy(alpha = .85f), Modifier.size(19.dp)) }
              AnchoredMenu(options, { options = false }) {
-                 Column(Modifier.widthIn(max=244.dp).padding(horizontal=16.dp,vertical=8.dp)){
-                     Text(chat.title,maxLines=2,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.SemiBold)
+                 DisposableEffect(chat.id) {
 diff --git a/android/app/WorkspacePanel.kt b/android/app/WorkspacePanel.kt
-index bf6be7b..b333571 100644
+index fbf02cdc1f73..399349e5be47 100644
 --- a/android/app/WorkspacePanel.kt
 +++ b/android/app/WorkspacePanel.kt
-@@ -8,7 +8,8 @@ import androidx.compose.foundation.lazy.items
- import androidx.compose.foundation.background
+@@ -9,5 +9,6 @@ import androidx.compose.foundation.background
  import androidx.compose.foundation.clickable
  import androidx.compose.foundation.layout.*
 -import androidx.compose.foundation.shape.RoundedCornerShape
@@ -374,18 +337,14 @@ index bf6be7b..b333571 100644
 +import androidx.compose.ui.graphics.Color
  import androidx.compose.foundation.text.KeyboardActions
  import androidx.compose.foundation.text.KeyboardOptions
- import androidx.compose.material3.*
-@@ -66,7 +67,7 @@ internal class WorkspacePanel(private val host: Main) {
-     @Composable
+@@ -67,5 +68,5 @@ internal class WorkspacePanel(private val host: Main) {
      private fun Line(label: String, hint: String = "", icon: String = "layers",
                       navigate: Boolean = false, action: () -> Unit) {
 -        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
 +        Row(Modifier.fillMaxWidth().clip(FluoriteCut)
              .clickable(role = Role.Button, onClick = action).heightIn(min = 60.dp).padding(vertical = 10.dp),
              verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-             Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-@@ -91,9 +92,7 @@ internal class WorkspacePanel(private val host: Main) {
- 
+@@ -92,7 +93,5 @@ internal class WorkspacePanel(private val host: Main) {
      @Composable
      private fun Section(label: String) {
 -            Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
@@ -394,9 +353,7 @@ index bf6be7b..b333571 100644
 +        FluoriteSectionLabel(label, Modifier.padding(vertical=8.dp).semantics { heading() })
      }
  
-     @Composable
-@@ -102,8 +101,39 @@ internal class WorkspacePanel(private val host: Main) {
-     }
+@@ -103,6 +102,37 @@ internal class WorkspacePanel(private val host: Main) {
  
      @Composable
 -    private fun FolderIcon() {
@@ -436,9 +393,7 @@ index bf6be7b..b333571 100644
 +    private fun FolderIcon(color: Color = MaterialTheme.colorScheme.onSurface) {
          Canvas(Modifier.size(20.dp)) {
              val u = size.width / 24f
-             val folder = Path().apply {
-@@ -281,9 +311,22 @@ internal class WorkspacePanel(private val host: Main) {
-                     val hint=listOfNotNull(if(active==mount)t("✓ Current","✓ 当前") else null,
+@@ -282,7 +312,20 @@ internal class WorkspacePanel(private val host: Main) {
                          if(duplicate)mount.substringAfterLast('/') else null).joinToString(" · ")
                      Column(Modifier.animateItem()) {
 -                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -462,56 +417,45 @@ index bf6be7b..b333571 100644
 +                                }
                              }
                              Box {
-                             IconButton({
-@@ -292,7 +335,7 @@ internal class WorkspacePanel(private val host: Main) {
-                                     menu=entry
+@@ -293,5 +336,5 @@ internal class WorkspacePanel(private val host: Main) {
                                  }
                              },Modifier.semantics{contentDescription=t("Options for ","管理项目 ")+title}) {
 -                                Glyph("options",MaterialTheme.colorScheme.onSurface)
 +                                Glyph("options",foreground)
                              }
                              if (entry==null) AnchoredMenu(vivy,{vivy=false}) {
-                                 val build=Delivery.latestHost(host)
-@@ -318,6 +361,7 @@ internal class WorkspacePanel(private val host: Main) {
-                                 if(chats?.isEmpty()==true) Note(t("No chats yet","尚无会话"))
+@@ -319,4 +362,5 @@ internal class WorkspacePanel(private val host: Main) {
                              }
                          }
 +                        if(!current) HorizontalDivider(color=Color(0x334f91bc))
                      }
                    }
-                 }
-@@ -702,14 +746,14 @@ internal class WorkspacePanel(private val host: Main) {
-             OutlinedTextField(title, { if (it.length <= 48) title = it; nameError = false },
-                 label = { Text(t("App name", "应用名称")) }, singleLine = true,
-                 modifier = Modifier.fillMaxWidth().focusRequester(nameField).testTag("projectName"),
--                shape = RoundedCornerShape(16.dp), isError = nameError,
-+                shape = FluoriteCut, isError = nameError,
-                 supportingText = if (nameError) { { Text(t("Enter an app name.", "请填写应用名称。")) } } else null,
-                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                 keyboardActions = KeyboardActions(onNext = { idField.requestFocus() }))
-             OutlinedTextField(id, { id = it.trim(); idError = null },
-                 label = { Text(t("Package ID", "应用包名")) }, placeholder = { Text("com.example.app") },
-                 modifier = Modifier.fillMaxWidth().focusRequester(idField).testTag("projectPackage"),
--                singleLine = true, shape = RoundedCornerShape(16.dp), isError = idError != null,
-+                singleLine = true, shape = FluoriteCut, isError = idError != null,
-                 supportingText = { Text(idError ?: t("The package ID is permanent.","创建后包名固定。")) },
-                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii,
-                     autoCorrectEnabled = false, imeAction = ImeAction.Done),
-@@ -795,7 +839,7 @@ internal fun ChatDestination(host:Main,id:String,zh:Boolean,original:Boolean=fal
-         running -> if(zh)"查看任务进展" else "View progress"
+@@ -716,5 +760,5 @@ internal class WorkspacePanel(private val host: Main) {
+                     label = { Text(t("App name", "应用名称")) }, singleLine = true,
+                     modifier = Modifier.fillMaxWidth().focusRequester(nameField).testTag("projectName"),
+-                    shape = RoundedCornerShape(16.dp), isError = nameError,
++                    shape = FluoriteCut, isError = nameError,
+                     supportingText = if (nameError) { { Text(t("Enter an app name.", "请填写应用名称。")) } } else null,
+                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+@@ -723,5 +767,5 @@ internal class WorkspacePanel(private val host: Main) {
+                     label = { Text(t("Package ID", "应用包名")) }, placeholder = { Text("com.example.app") },
+                     modifier = Modifier.fillMaxWidth().focusRequester(idField).testTag("projectPackage"),
+-                    singleLine = true, shape = RoundedCornerShape(16.dp), isError = idError != null,
++                    singleLine = true, shape = FluoriteCut, isError = idError != null,
+                     supportingText = { Text(idError ?: t("The package ID is permanent.","创建后包名固定。")) },
+                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii,
+@@ -810,5 +854,5 @@ internal fun ChatDestination(host:Main,id:String,zh:Boolean,original:Boolean=fal
          else -> if(zh)"查看目标会话" else "Open destination chat"
      }
 -    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
 +    Row(Modifier.fillMaxWidth().clip(FluoriteCut)
          .background(MaterialTheme.colorScheme.onSurface.copy(alpha=.05f))
          .clickable(enabled=exists==true,role=Role.Button) { host.sessions.follow(id) }
-         .padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
 diff --git a/android/features/ActivityTimeline.kt b/android/features/ActivityTimeline.kt
-index 5a1281e..e23c0f3 100644
+index bf50f0bbb526..181dde7121cf 100644
 --- a/android/features/ActivityTimeline.kt
 +++ b/android/features/ActivityTimeline.kt
-@@ -263,10 +263,10 @@ internal fun ActivityTimeline(
-                 if (running && !waiting) {
+@@ -271,8 +271,8 @@ internal fun ActivityTimeline(
                      // The elapsed clock and tool events already convey liveness. Do not
                      // invalidate the entire chat window every vsync while the model waits.
 -                    Box(Modifier.size(8.dp).background(ink, CircleShape))
@@ -522,13 +466,11 @@ index 5a1281e..e23c0f3 100644
 +                Text(title, Modifier.weight(1f, fill = false), color = Color(s.spec.accent),
                      fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                  if (!waiting && elapsed > 0 && (!running || elapsed >= 1000)) {
-                     Text((if (zh) "  ·  总计 " else "  ·  Total ") + elapsed.activityTime(zh), color = muted, fontSize = 13.sp, maxLines = 1)
 diff --git a/android/features/ConversationUI.kt b/android/features/ConversationUI.kt
-index dadf246..17224f0 100644
+index 71e3aceed8d1..310761bdedca 100644
 --- a/android/features/ConversationUI.kt
 +++ b/android/features/ConversationUI.kt
-@@ -195,6 +195,20 @@ internal fun ChatScreen.click(id:String, value:String="") {
- 
+@@ -197,4 +197,18 @@ internal fun ChatScreen.click(id:String, value:String="") {
  @Composable
  internal fun ConversationUI(s:ChatScreen) {
 +    if (!s.trial) {
@@ -547,9 +489,7 @@ index dadf246..17224f0 100644
 +    }
      val spec=s.spec
      val paper=Color(spec.paper)
-     val ink=Color(spec.ink)
-@@ -202,10 +216,9 @@ internal fun ConversationUI(s:ChatScreen) {
-     val panel=spec.panels.firstOrNull { it.id==s.bindings.optString("panel") }
+@@ -204,8 +218,7 @@ internal fun ConversationUI(s:ChatScreen) {
      if (!s.trial || s.interactivePreview) BackHandler(enabled=panel!=null) { s.close() }
      LaunchedEffect(panel) { if (panel!=null) focus.clearFocus() }
 -    MaterialTheme(colorScheme=lightColorScheme(
@@ -558,11 +498,9 @@ index dadf246..17224f0 100644
 +    MaterialTheme(colorScheme=pageScheme(spec.ink,spec.paper,spec.accent)) {
          Surface(Modifier.fillMaxSize(), color=paper, contentColor=ink) {
 +            FluoriteStage(Modifier.fillMaxSize())
-             ChatNavigation(s, panel!=null) { openSidebar ->
-                 Box(Modifier.fillMaxSize()) {
-                     ChatBody(s, openSidebar)
-@@ -241,15 +254,23 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
-                         UserBubble(s.arriving,spec)
+             MediaViewerHost(s) {
+                 ChatNavigation(s, panel!=null) { openSidebar ->
+@@ -245,6 +258,6 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
                      }
                  } else if (s.messages.length()==0 && (s.trial || !s.working)) {
 -                    Column(Modifier.control(s,"home").verticalScroll(rememberScrollState())
@@ -571,7 +509,7 @@ index dadf246..17224f0 100644
 +                        .padding(vertical=8.dp),
                          horizontalAlignment=Alignment.CenterHorizontally,
                          verticalArrangement=Arrangement.spacedBy(18.dp)) {
-                         for (id in spec.home) if(id=="welcome") {
+@@ -252,6 +265,14 @@ private fun ChatBody(s: ChatScreen, openSidebar: () -> Unit) {
                              val greeting = if (zh && spec.welcome == "What’s on your mind?") "想聊些什么？"
                                  else spec.welcome
 -                            Text(greeting, Modifier.control(s, id), fontSize=24.sp,
@@ -588,18 +526,14 @@ index dadf246..17224f0 100644
 +                                letterSpacing=(-.7).sp, lineHeight=34.sp, textAlign=TextAlign.Center,
                                  fontWeight=FontWeight.SemiBold)
                          } else Component(s,id)
-                     }
-@@ -802,7 +823,7 @@ private fun Composer(
-     extensions:TextExtensions, zh:Boolean
- ) {
+@@ -851,5 +872,5 @@ private fun Composer(
+     val addLabel=stringResource(R.string.vi_chat_add_attachments)
      var add by remember(s){ mutableStateOf(false) }
 -    val shape=RoundedCornerShape((s.spec.radius+6).dp)
 +    val shape=FluoriteCut
      val ink=Color(s.spec.ink)
      val selecting = !s.trial && s.host.attachments.selecting()
-     val compiling = !s.trial && s.host.buildTip.compiling
-@@ -818,8 +839,7 @@ private fun Composer(
-     val above=s.spec.composerAbove.filter(::visible)
+@@ -867,6 +888,5 @@ private fun Composer(
      Column(Modifier.fillMaxWidth().padding(start=12.dp,end=12.dp,top=7.dp,bottom=14.dp)
          .control(s,"@composer")
 -        .softEdge((s.spec.radius+6).dp)
@@ -607,9 +541,7 @@ index dadf246..17224f0 100644
 +        .background(Brush.linearGradient(listOf(Color(0xff1c3454),Color(0xff0f203a))),shape).border(1.dp,Brush.horizontalGradient(listOf(Color(0xff314866),Color(0xff356a89))),shape)
          .clip(shape).animateContentSize(tween(160), alignment = Alignment.BottomCenter)
          .padding(horizontal=4.dp,vertical=4.dp)) {
-         if (extraLimit > 0.dp) {
-@@ -923,9 +943,9 @@ private fun Composer(
-                         },
+@@ -972,7 +992,7 @@ private fun Composer(
                          contentAlignment=Alignment.Center) {
                          val background by animateColorAsState(if (ready) Color(s.spec.accent) else ink.copy(alpha=.07f), tween(120), label = "send readiness")
 -                        Box(Modifier.size(38.dp).background(background,CircleShape), contentAlignment=Alignment.Center) {
@@ -619,9 +551,7 @@ index dadf246..17224f0 100644
 +                                Glyph(if(busy) "stop" else "send", if(ready) Color(s.spec.paper) else ink.copy(alpha=.56f))
                              }
                          }
-                     }
-@@ -1036,8 +1056,8 @@ private fun LiveText(s: ChatScreen, seq: Int) {
- 
+@@ -1086,8 +1106,8 @@ private fun LiveText(s: ChatScreen, seq: Int) {
  @Composable private fun UserBubble(text:String,spec:ScreenSpec) {
      Text(text,
 -        Modifier.widthIn(max=310.dp).background(Color(spec.bubble),RoundedCornerShape(spec.radius.dp))
@@ -631,12 +561,12 @@ index dadf246..17224f0 100644
 -        letterSpacing=(-.12).sp, color=Color(spec.ink))
 +        letterSpacing=(-.12).sp, color=Color(0xff0e223b))
  }
+ 
 diff --git a/android/features/InlineQuestion.kt b/android/features/InlineQuestion.kt
-index 1a3640d..d4f1d47 100644
+index 1a3640d106be..d4f1d47e9167 100644
 --- a/android/features/InlineQuestion.kt
 +++ b/android/features/InlineQuestion.kt
-@@ -92,11 +92,11 @@ import org.json.JSONObject
-             val choice=choices.getJSONObject(i)
+@@ -93,9 +93,9 @@ import org.json.JSONObject
              val label=choice.getString("label")
              val selected=!custom&&answer==label
 -            val shape=RoundedCornerShape(16.dp)
@@ -648,9 +578,7 @@ index 1a3640d..d4f1d47 100644
 +                .border(1.dp,if(selected)Color(s.spec.accent) else Color(0xff345777),shape)
                  .selectable(selected,enabled=!submitted,role=Role.RadioButton){
                      focusManager.clearFocus()
-                     select(label,false)
-@@ -107,8 +107,8 @@ import org.json.JSONObject
-                     val detail=choice.optString("description")
+@@ -108,6 +108,6 @@ import org.json.JSONObject
                      if(detail.isNotBlank())Text(detail,fontSize=14.sp,lineHeight=21.sp,color=muted)
                  }
 -                RadioButton(selected,null,colors=RadioButtonDefaults.colors(selectedColor=ink,
@@ -659,9 +587,7 @@ index 1a3640d..d4f1d47 100644
 +                    unselectedColor=Color(0xffadbecd)))
              }
          }
-         if(custom||q.optBoolean("isSecret")){
-@@ -143,8 +143,8 @@ import org.json.JSONObject
-             Button({if(index<count-1)page(index+1)else finish(false)}, enabled=!submitted && answer.isNotBlank(),
+@@ -144,6 +144,6 @@ import org.json.JSONObject
                  modifier=Modifier.heightIn(min=48.dp).widthIn(max=190.dp),
                  contentPadding=PaddingValues(horizontal=15.dp,vertical=8.dp),
 -                colors=ButtonDefaults.buttonColors(containerColor=ink,disabledContainerColor=Color(0xffeff0f2),
@@ -670,49 +596,48 @@ index 1a3640d..d4f1d47 100644
 +                    disabledContentColor=Color(0xffa4b4c8))){
                  Text(when{
                      index<count-1->t("Next","下一题")
-                     count>1->t("Submit $count answers","提交 ${count} 项回答")
 diff --git a/android/skills/ui/SkillLibraryPage.kt b/android/skills/ui/SkillLibraryPage.kt
-index 95bdb03..45bdc4e 100644
+index 49645d15ad9d..b9f1053509d8 100644
 --- a/android/skills/ui/SkillLibraryPage.kt
 +++ b/android/skills/ui/SkillLibraryPage.kt
-@@ -6,12 +6,13 @@ import androidx.compose.foundation.layout.*
- import androidx.compose.foundation.lazy.grid.GridCells
- import androidx.compose.foundation.lazy.grid.GridItemSpan
- import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
--import androidx.compose.foundation.shape.RoundedCornerShape
+@@ -12,4 +12,5 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+ import androidx.compose.foundation.lazy.grid.LazyGridScope
+ import androidx.compose.foundation.shape.RoundedCornerShape
 +import androidx.compose.ui.graphics.Brush
  import androidx.compose.material3.*
  import androidx.compose.runtime.*
- import androidx.compose.ui.Alignment
+@@ -17,4 +18,5 @@ import androidx.compose.ui.Alignment
  import androidx.compose.ui.Modifier
  import androidx.compose.ui.draw.clip
 +import androidx.compose.ui.draw.drawWithCache
  import androidx.compose.ui.draw.rotate
  import androidx.compose.ui.graphics.Color
- import androidx.compose.ui.semantics.*
-@@ -27,7 +28,7 @@ internal fun openSkillLibrary(s: ChatScreen, applications:Boolean=false) {
-     val library = host.skills.library
+@@ -33,5 +35,5 @@ internal fun openSkillLibrary(s: ChatScreen, applications:Boolean=false, directI
      val zh = host.resources.configuration.locales[0].language == "zh"
      fun t(en: String, cn: String) = if (zh) cn else en
 -    val ink = Color(s.spec.ink)
 +    val ink = Color(0xfff3f9ff)
      val all = library.installed().filter { it.visible && !it.portable }
      val members = all.flatMap { it.members }.toSet()
-     val entries = all.filter { it.id !in members && it.application==applications }.sortedBy { it.id != CoreCatalog.ID }
-@@ -56,16 +57,24 @@ internal fun openSkillLibrary(s: ChatScreen, applications:Boolean=false) {
-             val open: (String) -> Unit = { key ->
-                 if (page.isShowing && key != route && supported(key)) visit(root, item, key)
+@@ -74,20 +76,28 @@ internal fun openSkillLibrary(s: ChatScreen, applications:Boolean=false, directI
+                 if (page.isShowing && key != route && supported(key)) visit(root ?: page, item, key)
              }
 -            if (supported(route)) provider?.Page(host, route, zh, open)
 -            else {
 -                if (children.isEmpty()) SkillDetail(item, ink, zh)
 -                else {
 -                    provider?.Home(host, item, zh, open)
--                    Column {
--                        children.forEachIndexed { index, child ->
--                            if (index > 0) HorizontalDivider(Modifier.padding(start = 39.dp))
--                            SkillRow(child, ink, false) { if (page.isShowing) visit(root, child) }
--                        }
+-                    children.groupBy { provider?.memberGroup(it.id,zh) }.forEach { (group, members) ->
+-                        Column {
+-                            if (group != null) Text(group,
+-                                modifier=Modifier.padding(top=6.dp,bottom=2.dp).semantics { heading() },
+-                                fontSize=14.sp, fontWeight=FontWeight.SemiBold,
+-                                color=MaterialTheme.colorScheme.onSurfaceVariant)
+-                            members.forEachIndexed { index, child ->
+-                                if (index > 0) HorizontalDivider(Modifier.padding(start = 39.dp))
+-                                LibraryActions(s,page,zh).Entry(child.id,{ if (page.isShowing) visit(root ?: page, child) }) {
+-                                    SkillRow(child, ink, false, it)
+-                                }
 +            if (supported(route) || children.isEmpty()) {
 +                if (supported(route) && provider?.drawsSurface == true) provider.Page(host,route,zh,open)
 +                else SkillPaper {
@@ -727,15 +652,19 @@ index 95bdb03..45bdc4e 100644
 +                    }
 +                    SkillFacet(item, 62)
 +                }
-+                Column {
-+                    children.forEachIndexed { index, child ->
-+                        if (index > 0) HorizontalDivider(Modifier.padding(start = 58.dp), color = Color(0x338de8ff))
-+                        SkillRow(child, ink, false) { if (page.isShowing) visit(root, child) }
-                     }
-                 }
-             }
-@@ -102,19 +111,50 @@ internal fun openSkillLibrary(s: ChatScreen, applications:Boolean=false) {
-     }
++                children.groupBy { provider?.memberGroup(it.id,zh) }.forEach { (group, members) ->
++                    Column {
++                        if (group != null) Text(group,
++                            modifier=Modifier.padding(top=6.dp,bottom=2.dp).semantics { heading() },
++                            fontSize=14.sp, fontWeight=FontWeight.SemiBold,
++                            color=MaterialTheme.colorScheme.onSurfaceVariant)
++                        members.forEachIndexed { index, child ->
++                            if (index > 0) HorizontalDivider(Modifier.padding(start = 58.dp), color = Color(0x338de8ff))
++                            LibraryActions(s,page,zh).Entry(child.id,{ if (page.isShowing) visit(root ?: page, child) }) {
++                                SkillRow(child, ink, false, it)
+                             }
+                         }
+@@ -256,17 +266,48 @@ internal fun openSkillLibrary(s: ChatScreen, applications:Boolean=false, directI
  }
  
 +private val porcelain = Brush.linearGradient(
@@ -766,15 +695,15 @@ index 95bdb03..45bdc4e 100644
 +}
 +
  @Composable
- private fun SkillRow(item: InstalledSkill, ink: Color, featured: Boolean, open: () -> Unit) {
--    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = open)
+ private fun SkillRow(item: InstalledSkill, ink: Color, featured: Boolean, click: Modifier) {
+-    Row(Modifier.fillMaxWidth().then(click)
 -        .heightIn(min = if (featured) 95.dp else 76.dp)
 -        .padding(horizontal = if (featured) 10.dp else 0.dp, vertical = 12.dp),
 -        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(15.dp)) {
 -        SkillIcon(item.icon, item.name, Modifier.size(if (featured) 34.dp else 24.dp))
 +    val foreground = if (featured) Color(0xff112238) else ink
 +    val frame = if (featured) Modifier.clip(FluoriteCut).background(porcelain) else Modifier
-+    Row(Modifier.fillMaxWidth().then(frame).clickable(role = Role.Button, onClick = open)
++    Row(Modifier.fillMaxWidth().then(frame).then(click)
 +        .heightIn(min = if (featured) 112.dp else 84.dp)
 +        .padding(horizontal = if (featured) 16.dp else 0.dp, vertical = 12.dp),
 +        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -792,22 +721,18 @@ index 95bdb03..45bdc4e 100644
 +        Glyph("arrow", if (featured) foreground else Color(0xff8de8ff), Modifier.size(18.dp).rotate(-90f))
      }
  }
- 
-@@ -136,7 +176,6 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
-             if (core != null) item(span = { GridItemSpan(maxLineSpan) }) {
+@@ -285,5 +326,4 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
                  Column(Modifier.padding(bottom = 22.dp)) {
-                     SkillRow(core, ink, true) { open(core) }
+                     actions.Entry(core.id,{ open(core) }) { SkillRow(core, ink, true, it) }
 -                    HorizontalDivider()
                  }
              }
-             items(tiles.size, key = { tiles[it].id }) { index ->
-@@ -149,11 +188,11 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
- @Composable
- private fun SkillTile(item: InstalledSkill, ink: Color, open: () -> Unit) {
+@@ -299,9 +339,9 @@ private fun SkillGrid(items: List<InstalledSkill>, featured: Boolean, ink: Color
+ private fun SkillTile(item: InstalledSkill, ink: Color, click: Modifier) {
      val name = item.name
 -    Column(Modifier.fillMaxWidth().heightIn(min=100.dp).clip(RoundedCornerShape(20.dp))
 +    Column(Modifier.fillMaxWidth().heightIn(min=100.dp).clip(FluoriteCut)
-         .clickable(role = Role.Button, onClick = open).padding(horizontal = 4.dp, vertical = 12.dp),
+         .then(click).padding(horizontal = 4.dp, vertical = 12.dp),
          horizontalAlignment = Alignment.CenterHorizontally) {
 -        SkillIcon(item.icon, name, Modifier.size(34.dp))
 -        Spacer(Modifier.height(12.dp))
@@ -815,27 +740,23 @@ index 95bdb03..45bdc4e 100644
 +        Spacer(Modifier.height(9.dp))
          val style = LocalTextStyle.current.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium,
              lineHeight = 19.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-         BoxWithConstraints(contentAlignment = Alignment.TopCenter) {
 diff --git a/android/skills/ui/SkillPages.kt b/android/skills/ui/SkillPages.kt
-index 4843ea5..55da7ab 100644
+index 1e2dbe125312..219c20e5d8ad 100644
 --- a/android/skills/ui/SkillPages.kt
 +++ b/android/skills/ui/SkillPages.kt
-@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
- import androidx.compose.foundation.background
+@@ -13,4 +13,5 @@ import androidx.compose.foundation.background
  import androidx.compose.material3.*
  import androidx.compose.ui.Modifier
 +import androidx.compose.ui.graphics.Color
  import androidx.compose.ui.Alignment
  import androidx.compose.ui.text.font.FontWeight
- import androidx.compose.ui.text.style.TextAlign
-@@ -23,11 +24,29 @@ import kotlinx.coroutines.withContext
- internal interface SkillPages {
+@@ -24,4 +25,5 @@ internal interface SkillPages {
      val routes:Set<String>
      fun launchActivity(host: Main, route: String) = false
 +    val drawsSurface:Boolean get() = false
      fun ownsScroll(route:String) = false
-     @Composable fun Home(host:Main,item:InstalledSkill, zh:Boolean, open:(String)->Unit) {}
-     @Composable fun Page(host:Main, route:String, zh:Boolean,open:(String)->Unit) {}
+     fun usesPageTabs(route:String) = false
+@@ -31,4 +33,21 @@ internal interface SkillPages {
  }
  
 +// Native skill screens can supply their own dark labels and graphics.
@@ -857,9 +778,7 @@ index 4843ea5..55da7ab 100644
 +
  @Composable internal fun SkillTitle(text:String) {
      Text(text, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
- }
-@@ -58,10 +77,10 @@ internal interface SkillPages {
- }
+@@ -63,8 +82,8 @@ internal interface SkillPages {
  
  @Composable internal fun SkillField(label: String, value: String) {
 -    HorizontalDivider()
@@ -872,12 +791,11 @@ index 4843ea5..55da7ab 100644
 +        Text(value.ifBlank { "—" }, Modifier.weight(1f), color=Color.White, textAlign = TextAlign.End,
              fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
      }
- }
 diff --git a/application/presentation/dialogs.json b/application/presentation/dialogs.json
-index 3bf1e4b..cf40881 100644
+index 3bf1e4b5dbc2..cf4088116ff2 100644
 --- a/application/presentation/dialogs.json
 +++ b/application/presentation/dialogs.json
-@@ -1,9 +1,9 @@
+@@ -1,8 +1,8 @@
  {
 -  "surface": "#FFFFFF",
 -  "ink": "#191919",
@@ -891,13 +809,11 @@ index 3bf1e4b..cf40881 100644
 +  "buttonRadius": 16,
    "titleSize": 20,
    "bodySize": 16
- }
 diff --git a/application/presentation/screen.json b/application/presentation/screen.json
-index 344fa90..f39645c 100644
+index 344fa90b4579..f39645c66a83 100644
 --- a/application/presentation/screen.json
 +++ b/application/presentation/screen.json
-@@ -3,13 +3,13 @@
-   "title": "Vivy",
+@@ -4,11 +4,11 @@
    "welcome": "What’s on your mind?",
    "placeholder": "Message Vivy",
 -  "paper": "#FFFFFF",
@@ -914,4 +830,3 @@ index 344fa90..f39645c 100644
 +  "radius": 18,
    "spacing": 20,
    "header": ["sidebar", "title", "new"],
-   "top": [],

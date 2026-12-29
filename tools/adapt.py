@@ -2,7 +2,7 @@
 import argparse, json, subprocess, tempfile, hashlib
 from pathlib import Path
 from package import root,git
-from check_embedded import read,unique
+from check_embedded import read,unique,apply_source
 BIND='.skill/skills.json'
 
 def put(folder,path,data):
@@ -25,7 +25,7 @@ def snapshot(folder):
 def edition(folder,base,patch):
     materialize(folder,base)
     if patch:
-        git(folder,'apply','--no-index','-',content=patch)
+        apply_source(folder,patch)
     return snapshot(folder)
 
 def binding(old,live,new):

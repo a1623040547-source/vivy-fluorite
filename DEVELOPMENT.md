@@ -1,6 +1,6 @@
 # Adapting Fluorite
 
-Read the [host contract at the package baseline](https://github.com/a1623040547-source/Vivy/blob/275d222dfe61afbf011f9e8401dd3a52632630d8/ARCHITECTURE.md) and [integration boundaries](tasks/architecture.md). The package targets Vivy `275d222`. A later checkout may require a new adaptation.
+Read the [host contract at the package baseline](https://github.com/a1623040547-source/Vivy/blob/14b626cb478e3db0441ad717e885b4b7e61c530b/ARCHITECTURE.md) and [integration boundaries](tasks/architecture.md). The package targets Vivy `14b626c`. A later checkout may require a new adaptation.
 
 ## Source layout
 
