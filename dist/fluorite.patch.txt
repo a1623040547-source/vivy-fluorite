@@ -406,6 +406,17 @@ index 9aa4dbeba0c1..0d7ec7db3cbd 100644
 +            }) { Glyph("options", foreground.copy(alpha = .85f), Modifier.size(19.dp)) }
              AnchoredMenu(options, { options = false }) {
                  DisposableEffect(chat.id) {
+diff --git a/android/app/SideRoom.kt b/android/app/SideRoom.kt
+index d4a7a2e5a3fa..fc3bd31af6c8 100644
+--- a/android/app/SideRoom.kt
++++ b/android/app/SideRoom.kt
+@@ -48,5 +48,5 @@ internal class RoomPort(private val screen: ChatScreen, private val room:String)
+         return withContext(Dispatchers.IO){runCatching{RoomShares.finish(host,scope(roomId),id,discard)}.getOrDefault(false)}
+     }
+-    @Composable fun AssistantReply(text:String) { AssistantMessage(text,screen.spec) }
++    @Composable fun AssistantReply(text:String) { AssistantMessage(text,screen.spec,lightSurface=true) }
+     val conversation by lazy { RoomConversation(host,this) }
+     // User gesture only. Readiness never implies consent to send a draft.
 diff --git a/android/app/WorkspacePanel.kt b/android/app/WorkspacePanel.kt
 index fbf02cdc1f73..399349e5be47 100644
 --- a/android/app/WorkspacePanel.kt
@@ -1839,6 +1850,53 @@ index bf50f0bbb526..181dde7121cf 100644
 +                Text(title, Modifier.weight(1f, fill = false), color = Color(s.spec.accent),
                      fontWeight = FontWeight.Medium, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                  if (!waiting && elapsed > 0 && (!running || elapsed >= 1000)) {
+diff --git a/android/features/AssistantMessage.kt b/android/features/AssistantMessage.kt
+index de4d44995cf2..76baa5b213aa 100644
+--- a/android/features/AssistantMessage.kt
++++ b/android/features/AssistantMessage.kt
+@@ -131,10 +131,9 @@ private fun blocks(source: String): List<Block> = buildList {
+ 
+ @Composable
+-private fun MessageBlock(block: Block, spec: ScreenSpec) {
+-    val ink = Color(spec.ink)
++private fun MessageBlock(block: Block, spec: ScreenSpec, ink: Color, panel: Color) {
+     if (block.rows.isEmpty()) {
+         val body = remember(block.body, spec) { prose(block.body, spec) }
+         val style = if (!block.quoted) Modifier else Modifier.fillMaxWidth()
+-            .background(Color(spec.bubble), RoundedCornerShape(10.dp)).padding(12.dp)
++            .background(panel, RoundedCornerShape(10.dp)).padding(12.dp)
+         Text(body, style, color = ink, fontSize = spec.body.sp,
+             lineHeight = (spec.body + 9).sp, letterSpacing = (-.1).sp)
+@@ -150,5 +149,5 @@ private fun MessageBlock(block: Block, spec: ScreenSpec) {
+         Column(Modifier.horizontalScroll(rememberScrollState())) {
+             block.rows.forEachIndexed { index, row ->
+-                Row(Modifier.background(if (index == 0) Color(spec.bubble) else Color.Transparent)) {
++                Row(Modifier.background(if (index == 0) panel else Color.Transparent)) {
+                     repeat(count) { col ->
+                         Text(prose(row.getOrNull(col).orEmpty(), spec), Modifier.width(if (!compactKey) width else if (col==0) keyWidth else maxOf(150.dp,this@BoxWithConstraints.maxWidth-keyWidth)).padding(9.dp),
+@@ -164,16 +163,18 @@ private fun MessageBlock(block: Block, spec: ScreenSpec) {
+ 
+ @Composable
+-internal fun AssistantMessage(text: String, spec: ScreenSpec) {
+-    val ink = Color(spec.ink)
++internal fun AssistantMessage(text: String, spec: ScreenSpec, lightSurface: Boolean = false) {
++    // Independent rooms keep their own light paper even when the stage is dark.
++    val ink = Color(if (lightSurface) spec.paper else spec.ink)
++    val panel = if (lightSurface) ink.copy(alpha = .06f) else Color(spec.bubble)
+     val parts = remember(text) { text.split(Regex("(?m)^```"), limit = 33) }
+     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+         parts.forEachIndexed { index, part ->
+             if (index % 2 == 0) {
+-                remember(part) { blocks(part) }.forEach { MessageBlock(it, spec) }
++                remember(part) { blocks(part) }.forEach { MessageBlock(it, spec, ink, panel) }
+             } else {
+                 val header = part.substringBefore('\n', "").trim()
+                 val language = header.takeIf { it.matches(Regex("[a-zA-Z0-9+#._-]{1,24}")) }
+                 val code = if (language == null && header.isNotEmpty()) part else part.substringAfter('\n')
+-                Column(Modifier.fillMaxWidth().background(Color(spec.bubble), RoundedCornerShape(16.dp))
++                Column(Modifier.fillMaxWidth().background(panel, RoundedCornerShape(16.dp))
+                     .padding(horizontal = 15.dp, vertical = 13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                     language?.let { Text(it, color = ink.copy(alpha = .64f), fontSize = 13.sp, fontWeight = FontWeight.Medium) }
 diff --git a/android/features/ConversationUI.kt b/android/features/ConversationUI.kt
 index 71e3aceed8d1..310761bdedca 100644
 --- a/android/features/ConversationUI.kt
