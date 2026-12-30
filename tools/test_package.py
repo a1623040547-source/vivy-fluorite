@@ -14,7 +14,14 @@ class Payload(unittest.TestCase):
         git(t,'fetch','-q','--no-tags','--depth=1',str(repo),package.base)
         git(t,'checkout','--quiet','--detach','FETCH_HEAD')
         artifact=(package.root/'dist/fluorite.patch.txt').read_bytes()
+        from xml.etree import ElementTree
+        resources=t/'android/app/res/values'
+        def keys():
+            return {(node.tag,node.get('name')) for f in resources.glob('*.xml')
+                    for node in ElementTree.parse(f).getroot() if node.get('name')}
+        required=keys()
         git(t,'apply','--index','-',content=artifact)
+        self.assertFalse(required-keys(), 'theme removed host resources')
         self.assertTrue((t/'application/skills/fluorite/skill.json').is_file())
         git(t,'apply','--index','--reverse','-',content=artifact)
         self.assertEqual(git(t,'status','--porcelain'),b'')
